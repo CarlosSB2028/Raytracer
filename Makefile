@@ -1,0 +1,62 @@
+##
+## EPITECH PROJECT, 2025
+## B-OOP-400 Arcade
+## File description:
+## Makefile
+##
+
+CXX = g++
+CXXFLAGS = -std=c++17 -Wall -Wextra -g
+LDFLAGS = -ldl -pthread
+INCLUDE = -I./include -I./src
+
+SHARED_CXXFLAGS = $(CXXFLAGS) -fPIC
+
+NAME = arcade
+
+SRC_DIR = src
+BUILD_DIR = build
+LIB_DIR = lib
+
+RAY_SRCS = $(SRC_DIR)/main.cpp \
+
+RAY_OBJS = $(RAY_SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
+
+all: core
+
+core: $(NAME)
+
+$(NAME): $(RAY_OBJS)
+	@mkdir -p $(dir $@)
+	- $(CXX) $(CXXFLAGS) $(RAY_OBJS) -o $(NAME) $(LDFLAGS)
+
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
+	@mkdir -p $(dir $@)
+	- $(CXX) $(CXXFLAGS) $(INCLUDE) -c $< -o $@
+
+clean:
+	rm -rf $(BUILD_DIR)
+
+fclean: clean
+	rm -f $(NAME)
+	rm -f $(LIB_DIR)/*.so
+
+re: fclean all
+
+.PHONY: all core clean fclean re
+
+##tests_run: $(TEST_NAME)
+##	-./$(TEST_NAME)
+##	@echo "Generating coverage data with gcov..."
+##	@echo "Coverage files generated:"
+##	@find . -name "*.gcno" | sort
+##	gcov -b -r -p *.gcno
+##	@echo "Coverage files (.gcov) generated in current directory"
+##
+##coverage_report: tests_run
+##	@echo "Generating HTML coverage report with lcov..."
+##	@mkdir -p coverage
+##	-lcov --capture --directory . --output-file coverage/coverage.info --ignore-errors inconsistent
+##	-lcov --remove coverage/coverage.info '/usr/include/*' '/usr/lib/*' --output-file coverage/filtered_coverage.info --ignore-errors inconsistent
+##	-genhtml coverage/filtered_coverage.info --output-directory coverage/html
+##	@echo "HTML coverage generated"

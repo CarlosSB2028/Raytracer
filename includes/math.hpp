@@ -106,8 +106,8 @@ namespace Math {
     class Ray
     {
     private:
-        Math::Point3D origin;
-        Math::Vector3D direction;
+        Point3D origin;
+        Vector3D direction;
     public:
         Ray() = default;
         Ray(const Point3D& origin, const Vector3D& direction)

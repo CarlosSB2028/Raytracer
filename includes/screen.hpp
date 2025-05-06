@@ -12,13 +12,13 @@
 
 class Rectangle3D
 {
-private:
-    Math::Point3D origin;
-    Math::Vector3D bottom_side;
-    Math::Vector3D left_side;
 public:
     Rectangle3D();
     ~Rectangle3D();
+    Math::Point3D origin;
+    Math::Vector3D bottom_side;
+    Math::Vector3D left_side;
+
     Math::Point3D pointAt(double u, double v) const {
         return origin + (bottom_side * u) + (left_side * v);
     }

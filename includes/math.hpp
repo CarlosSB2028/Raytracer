@@ -14,21 +14,20 @@
 #include <stdexcept>
 
 namespace Math {
+    inline double toRadians(double degrees) {
+        return degrees * (M_PI / 180.0);
+    }
     class Vector3D
     {
-    private:
-        double x;
-        double y;
-        double z;
     public:
         Vector3D();
         Vector3D(double x, double y, double z);
         ~Vector3D();
         double length();
         double dot(const Vector3D& other) const;
-        double getX() const;
-        double getY() const;
-        double getZ() const;
+        double x;
+        double y;
+        double z;
 
         Vector3D operator+(const Vector3D& other) const;
         Vector3D& operator+=(const Vector3D& other);
@@ -46,17 +45,13 @@ namespace Math {
 
     class Point3D
     {
-    private:
-        double x;
-        double y;
-        double z;
     public:
         Point3D();
         Point3D(double x, double y, double z);
         ~Point3D();
-        double getX() const;
-        double getY() const;
-        double getZ() const;
+        double x;
+        double y;
+        double z;
 
         Point3D operator+(const Vector3D& vector) const;
         Point3D& operator+=(const Vector3D& vector);
@@ -64,43 +59,6 @@ namespace Math {
         Point3D& operator-=(const Vector3D& vector);
         Vector3D operator-(const Point3D& other) const;
         Vector3D operator+(const Point3D& other) const;
-    };
-
-    class Matrix
-    {
-    private:
-        std::vector<std::vector<double>> data;
-        size_t rows;
-        size_t cols;
-    public:
-        Matrix();
-        Matrix(size_t rows, size_t cols);
-        Matrix(size_t rows, size_t cols, double defaultValue);
-        Matrix(const std::vector<std::vector<double>> &data);
-        ~Matrix();
-
-        double get(size_t row, size_t col) const;
-        void set(size_t row, size_t col, double value);
-        size_t getRows() const;
-        size_t getCols() const;
-
-        Matrix transpose() const;
-        double determinant() const;
-        Matrix inverse() const;
-        static Matrix identity(size_t size);
-
-        Vector3D multiply(const Vector3D& vec) const;
-
-        Point3D multiply(const Point3D& point) const;
-
-        Matrix operator+(const Matrix& other) const;
-        Matrix& operator+=(const Matrix& other);
-        Matrix operator-(const Matrix& other) const;
-        Matrix& operator-=(const Matrix& other);
-        Matrix operator*(const Matrix& other) const;
-        Matrix& operator*=(const Matrix& other);
-        Matrix operator*(double scalar) const;
-        Matrix& operator*=(double scalar);
     };
 
     class Ray

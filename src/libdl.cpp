@@ -16,8 +16,7 @@ namespace {
 
 void logLibraryOpened(void *handle, const std::string &file)
 {
-    std::cerr << "Opened library: " << file << " (handle: " << handle
-              << ")\n";
+    std::cerr << "Opened library: " << file << " (handle: " << handle << ")\n";
 }
 
 void logLibraryOpenFailed(const std::string &file)

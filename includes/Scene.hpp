@@ -15,7 +15,6 @@
 #include "GroupLights.hpp"
 #include "GroupPrimitive.hpp"
 
-
 class scene
 {
 private:

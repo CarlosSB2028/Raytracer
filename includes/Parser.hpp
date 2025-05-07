@@ -13,17 +13,11 @@
 #include <vector>
 #include "Camera.hpp"
 #include "Math.hpp"
+#include "Sphere.hpp"
+#include "Color.hpp"
 
 /*Une fois les formes crées, ajoutez les ici/ remplacez les fausses*/
 struct Resolution { int width, height; };
-struct Color { int r, g, b; };
-
-//FAUX
-struct Sphere {
-    Math::Vector3D position;
-    int radius;
-    Color color;
-};
 
 //FAUX
 struct Plane {

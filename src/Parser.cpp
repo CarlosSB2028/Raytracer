@@ -21,9 +21,9 @@ void Parser::parse() {
         const libconfig::Setting& res = cam["resolution"];
         _camera.setResolution(res["width"], res["height"]);
         const libconfig::Setting& pos = cam["position"];
-        int x = pos["x"];
-        int y = pos["y"];
-        int z = pos["z"];
+        double x = pos["x"];
+        double y = pos["y"];
+        double z = pos["z"];
         _camera.setPosition({ x, y, z });
         const libconfig::Setting& rot = cam["rotation"];
         x = rot["x"];
@@ -45,7 +45,8 @@ void Parser::parse() {
             int r = s["r"];
             const libconfig::Setting& col = s["color"];
             Color c = { col["r"], col["g"], col["b"] };
-            _spheres.push_back({ pos, r, c });
+            Sphere sphere(pos, r, c);
+            _spheres.push_back(sphere);
         }
 
         std::cerr << "Parsing Planes" << std::endl;

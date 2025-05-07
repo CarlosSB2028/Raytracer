@@ -4,3 +4,4 @@ README.md
 *.o
 .vscode
 raytracer
+push_script.sh

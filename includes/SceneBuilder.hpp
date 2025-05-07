@@ -8,13 +8,12 @@
 
 #pragma once
 
-#include "math.hpp"
-#include "screen.hpp"
-#include "camera.hpp"
-#include "math.h"
-#include "groupLights.hpp"
-#include "groupPrimitive.hpp"
-#include "scene.hpp"
+#include "Math.hpp"
+#include "Screen.hpp"
+#include "Camera.hpp"
+#include "GroupLights.hpp"
+#include "GroupPrimitive.hpp"
+#include "Scene.hpp"
 
 class sceneBuilder
 {

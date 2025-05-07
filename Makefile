@@ -13,6 +13,7 @@ INCLUDE = -I./include -I./src
 SHARED_CXXFLAGS = $(CXXFLAGS) -fPIC
 
 NAME = raytracer
+NAME = raytracer
 
 SRC_DIR = src
 BUILD_DIR = build

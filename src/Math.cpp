@@ -6,9 +6,8 @@
 ** math classes implementations
 */
 
-#include "../includes/math.hpp"
+#include "../includes/Math.hpp"
 #include <cmath>
-
 namespace Math {
     // Vector3D implementations
     Vector3D::Vector3D() : x(0), y(0), z(0) {}
@@ -20,73 +19,60 @@ namespace Math {
     double Vector3D::dot(const Vector3D& other) const {
         return x * other.x + y * other.y + z * other.z;
     }
-
     Vector3D Vector3D::operator+(const Vector3D& other) const {
         return Vector3D(x + other.x, y + other.y, z + other.z);
     }
-
     Vector3D& Vector3D::operator+=(const Vector3D& other) {
         x += other.x;
         y += other.y;
         z += other.z;
         return *this;
     }
-
     Vector3D Vector3D::operator-(const Vector3D& other) const {
         return Vector3D(x - other.x, y - other.y, z - other.z);
     }
-
     Vector3D& Vector3D::operator-=(const Vector3D& other) {
         x -= other.x;
         y -= other.y;
         z -= other.z;
         return *this;
     }
-
     Vector3D Vector3D::operator*(const Vector3D& other) const {
         return Vector3D(x * other.x, y * other.y, z * other.z);
     }
-
     Vector3D& Vector3D::operator*=(const Vector3D& other) {
         x *= other.x;
         y *= other.y;
         z *= other.z;
         return *this;
     }
-
     Vector3D Vector3D::operator/(const Vector3D& other) const {
         return Vector3D(x / other.x, y / other.y, z / other.z);
     }
-
     Vector3D& Vector3D::operator/=(const Vector3D& other) {
         x /= other.x;
         y /= other.y;
         z /= other.z;
         return *this;
     }
-
     Vector3D Vector3D::operator*(double opps) const {
         return Vector3D(x * opps, y * opps, z * opps);
     }
-
     Vector3D& Vector3D::operator*=(double opps) {
         x *= opps;
         y *= opps;
         z *= opps;
         return *this;
     }
-
     Vector3D Vector3D::operator/(double opps) const {
         return Vector3D(x / opps, y / opps, z / opps);
     }
-
     Vector3D& Vector3D::operator/=(double opps) {
         x /= opps;
         y /= opps;
         z /= opps;
         return *this;
     }
-
     // Point3D implementations
     Point3D::Point3D() : x(0), y(0), z(0) {}
     Point3D::Point3D(double x, double y, double z) : x(x), y(y), z(z) {}
@@ -115,5 +101,4 @@ namespace Math {
     Vector3D Point3D::operator+(const Point3D& other) const {
         return Vector3D(x + other.x, y + other.y, z + other.z);
     }
-
 } // namespace Math

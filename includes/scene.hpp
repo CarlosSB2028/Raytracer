@@ -9,8 +9,8 @@
 #pragma once
 
 #include "math.hpp"
-#include "screen.hpp"
-#include "camera.hpp"
+#include "Screen.hpp"
+#include "Camera.hpp"
 #include "math.h"
 #include "groupLights.hpp"
 #include "groupPrimitive.hpp"

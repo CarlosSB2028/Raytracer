@@ -1,0 +1,96 @@
+/*
+** EPITECH PROJECT, 2025
+** RayTracerProject
+** File description:
+** Parser
+*/
+
+#include "../includes/Parser.hpp"
+#include <iostream>
+
+Parser::Parser(const std::string& filepath) : _filepath(filepath) {}
+
+void Parser::parse() {
+    try {
+        _cfg.readFile(_filepath.c_str());
+
+
+        std::cerr << "Parsing Camera" << std::endl;
+        // --- Camera ---
+        const libconfig::Setting& cam = _cfg.lookup("camera");
+        const libconfig::Setting& res = cam["resolution"];
+        _camera.setResolution(res["width"], res["height"]);
+        const libconfig::Setting& pos = cam["position"];
+        int x = pos["x"];
+        int y = pos["y"];
+        int z = pos["z"];
+        _camera.setPosition({ x, y, z });
+        const libconfig::Setting& rot = cam["rotation"];
+        x = rot["x"];
+        y = rot["y"];
+        z = rot["z"];
+        _camera.setRotation({ x, y, z });
+        int fov = cam["fieldOfView"];
+        _camera.setFov(fov);
+
+        std::cerr << "Parsing Spheres" << std::endl;
+        // --- Spheres ---
+        const libconfig::Setting& sphList = _cfg.lookup("primitives.spheres");
+        for (int i = 0; i < sphList.getLength(); ++i) {
+            const libconfig::Setting& s = sphList[i];
+            x = s["x"];
+            y = s["y"];
+            z = s["z"];
+            Math::Vector3D pos = { x, y, z };
+            int r = s["r"];
+            const libconfig::Setting& col = s["color"];
+            Color c = { col["r"], col["g"], col["b"] };
+            _spheres.push_back({ pos, r, c });
+        }
+
+        std::cerr << "Parsing Planes" << std::endl;
+        // --- Planes ---
+        const libconfig::Setting& planeList = _cfg.lookup("primitives.planes");
+        for (int i = 0; i < planeList.getLength(); ++i) {
+            const libconfig::Setting& p = planeList[i];
+            std::string axis = p["axis"];
+            int pos = p["position"];
+            const libconfig::Setting& col = p["color"];
+            Color c = { col["r"], col["g"], col["b"] };
+            _planes.push_back({ axis, pos, c });
+        }
+
+        std::cerr << "Parsing Lights" << std::endl;
+        // --- Lights ---
+        const libconfig::Setting& light = _cfg.lookup("lights");
+        _lights.ambient = light["ambient"];
+        _lights.diffuse = light["diffuse"];
+        const libconfig::Setting& point = light["point"];
+        for (int i = 0; i < point.getLength(); ++i) {
+            const libconfig::Setting& l = point[i];
+            x = l["x"];
+            y = l["y"];
+            z = l["z"];
+            _lights.pointLights.push_back({ x, y, z });
+        }
+        const libconfig::Setting& directional = light["directional"];
+        for (int i = 0; i < directional.getLength(); ++i) {
+            const libconfig::Setting& l = directional[i];
+            _lights.directionalLights.push_back({ l["x"], l["y"], l["z"] });
+        }
+
+    } catch (const libconfig::ParseException& e) {
+        std::cerr << "Parse error at " << e.getFile() << ":" << e.getLine()
+                  << " - " << e.getError() << std::endl;
+        throw;
+    } catch (const libconfig::SettingNotFoundException& e) {
+        std::cerr << "Missing setting: " << e.getPath() << std::endl;
+        throw;
+    }
+}
+
+const Camera& Parser::getCamera() const { return _camera; }
+const std::vector<Sphere>& Parser::getSpheres() const { return _spheres; }
+const std::vector<Plane>& Parser::getPlanes() const { return _planes; }
+const LightConfig& Parser::getLights() const { return _lights; }
+

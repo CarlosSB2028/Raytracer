@@ -31,5 +31,7 @@ class Camera {
     void setFov(int newFov);
     void setResolution(int width, int height);
 
+    std::pair<int, int> getResolution() const;
+
     Math::Ray ray(double u, double v) const;
 };

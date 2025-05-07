@@ -63,6 +63,11 @@ void Camera::setResolution(int width, int height)
     updateScreen();
 }
 
+std::pair<int, int> Camera::getResolution() const
+{
+    return { resolutionWidth, resolutionHeight };
+}
+
 Math::Ray Camera::ray(double u, double v) const
 
 {

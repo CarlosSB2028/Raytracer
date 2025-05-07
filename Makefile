@@ -7,7 +7,7 @@
 
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -g
-LDFLAGS = -ldl -pthread -lconfig++
+LDFLAGS = -ldl -pthread -lconfig++ -lsfml-graphics -lsfml-window -lsfml-system
 INCLUDE = -I./include -I./src
 
 SHARED_CXXFLAGS = $(CXXFLAGS) -fPIC

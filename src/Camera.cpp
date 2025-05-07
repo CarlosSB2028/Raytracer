@@ -6,6 +6,7 @@
 */
 
 #include "../includes/Camera.hpp"
+#include <iostream>
 
 Camera::Camera() : origin(0, 0, 0), rotation(0, 0, 0), fov(90), resolutionWidth(1920), resolutionHeight(1080)
 {
@@ -18,24 +19,34 @@ Camera::~Camera()
 
 void Camera::updateScreen()
 {
+    if (resolutionWidth <= 0 || resolutionHeight <= 0) {
+        throw std::runtime_error("Invalid resolution");
+    }
+    if (fov <= 0 || fov >= 180) {
+        throw std::runtime_error("Invalid FOV");
+    }
+
     double aspectRatio = (double)resolutionWidth / resolutionHeight;
     double fovRad = fov * M_PI / 180.0;
-    double height = 2.0 * tan(fovRad / 2.0);
-    double width = height * aspectRatio;
 
-    // Viewplane in camera space
-    Math::Point3D localOrigin(-width/2, -height/2, -1);
-    Math::Vector3D right(width, 0, 0);
-    Math::Vector3D up(0, height, 0);
+    // Calculate screen dimensions at a fixed distance (1 unit away)
+    double screenHeight = 2.0 * tan(fovRad / 2.0);
+    double screenWidth = screenHeight * aspectRatio;
 
-    // Camera to world matrix
+    // Viewplane in camera space (looking down negative Z-axis)
+    Math::Point3D localOrigin(-screenWidth / 2, screenHeight / 2, -1); // Top-left corner
+    Math::Vector3D right(screenWidth, 0, 0);    // Horizontal vector
+    Math::Vector3D down(0, -screenHeight, 0);   // Vertical vector (downward)
+
+    // Create camera-to-world transformation matrix
     Math::Matrix4x4 camToWorld;
     camToWorld = camToWorld.fromRotationTranslation(rotation, origin);
 
+    // Transform screen to world space
     screen = Rectangle3D();
     screen.origin = camToWorld.transformPoint(localOrigin);
     screen.bottom_side = camToWorld.transformVector(right);
-    screen.left_side = camToWorld.transformVector(up);
+    screen.left_side = camToWorld.transformVector(down);
 }
 
 void Camera::setPosition(const Math::Point3D& pos)
@@ -69,7 +80,6 @@ std::pair<int, int> Camera::getResolution() const
 }
 
 Math::Ray Camera::ray(double u, double v) const
-
 {
     // Compute point on the screen at (u, v)
     Math::Point3D pointOnScreen = screen.pointAt(u, v);

@@ -14,9 +14,8 @@ void Parser::parse() {
     try {
         _cfg.readFile(_filepath.c_str());
 
-
-        std::cerr << "Parsing Camera" << std::endl;
         // --- Camera ---
+        std::cerr << "Parsing Camera" << std::endl;
         const libconfig::Setting& cam = _cfg.lookup("camera");
         const libconfig::Setting& res = cam["resolution"];
         _camera.setResolution(res["width"], res["height"]);
@@ -33,51 +32,63 @@ void Parser::parse() {
         int fov = cam["fieldOfView"];
         _camera.setFov(fov);
 
-        std::cerr << "Parsing Spheres" << std::endl;
         // --- Spheres ---
-        const libconfig::Setting& sphList = _cfg.lookup("primitives.spheres");
-        for (int i = 0; i < sphList.getLength(); i++) {
-            const libconfig::Setting& s = sphList[i];
-            x = s["x"];
-            y = s["y"];
-            z = s["z"];
-            Math::Vector3D pos = { x, y, z };
-            int r = s["r"];
-            const libconfig::Setting& col = s["color"];
-            Color c = { col["r"], col["g"], col["b"] };
-            Sphere sphere(pos, r, c);
-            _spheres.push_back(sphere);
+        try {
+            std::cerr << "Parsing Spheres" << std::endl;
+            const libconfig::Setting& sphList = _cfg.lookup("primitives.spheres");
+            for (int i = 0; i < sphList.getLength(); i++) {
+                const libconfig::Setting& s = sphList[i];
+                x = s["x"];
+                y = s["y"];
+                z = s["z"];
+                Math::Vector3D pos = { x, y, z };
+                int r = s["r"];
+                const libconfig::Setting& col = s["color"];
+                Color c = { col["r"], col["g"], col["b"] };
+                Sphere sphere(pos, r, c);
+                _spheres.push_back(sphere);
+            }
+        } catch (const libconfig::SettingNotFoundException& e) {
+            std::cerr << "No spheres found in the configuration file." << std::endl;
         }
 
-        std::cerr << "Parsing Planes" << std::endl;
         // --- Planes ---
-        const libconfig::Setting& planeList = _cfg.lookup("primitives.planes");
-        for (int i = 0; i < planeList.getLength(); ++i) {
-            const libconfig::Setting& p = planeList[i];
-            std::string axis = p["axis"];
-            int pos = p["position"];
-            const libconfig::Setting& col = p["color"];
-            Color c = { col["r"], col["g"], col["b"] };
-            _planes.push_back({ axis, pos, c });
+        try {
+            std::cerr << "Parsing Planes" << std::endl;
+            const libconfig::Setting& planeList = _cfg.lookup("primitives.planes");
+            for (int i = 0; i < planeList.getLength(); ++i) {
+                const libconfig::Setting& p = planeList[i];
+                std::string axis = p["axis"];
+                int pos = p["position"];
+                const libconfig::Setting& col = p["color"];
+                Color c = { col["r"], col["g"], col["b"] };
+                _planes.push_back({ axis, pos, c });
+            }
+        } catch (const libconfig::SettingNotFoundException& e) {
+            std::cerr << "No planes found in the configuration file." << std::endl;
         }
 
-        std::cerr << "Parsing Lights" << std::endl;
-        // --- Lights ---
-        const libconfig::Setting& light = _cfg.lookup("lights");
-        _lights.ambient = light["ambient"];
-        _lights.diffuse = light["diffuse"];
-        const libconfig::Setting& point = light["point"];
-        for (int i = 0; i < point.getLength(); ++i) {
-            const libconfig::Setting& l = point[i];
-            x = l["x"];
-            y = l["y"];
-            z = l["z"];
-            _lights.pointLights.push_back({ x, y, z });
-        }
-        const libconfig::Setting& directional = light["directional"];
-        for (int i = 0; i < directional.getLength(); ++i) {
-            const libconfig::Setting& l = directional[i];
-            _lights.directionalLights.push_back({ l["x"], l["y"], l["z"] });
+        try {
+            std::cerr << "Parsing Lights" << std::endl;
+            // --- Lights ---
+            const libconfig::Setting& light = _cfg.lookup("lights");
+            _lights.ambient = light["ambient"];
+            _lights.diffuse = light["diffuse"];
+            const libconfig::Setting& point = light["point"];
+            for (int i = 0; i < point.getLength(); ++i) {
+                const libconfig::Setting& l = point[i];
+                x = l["x"];
+                y = l["y"];
+                z = l["z"];
+                _lights.pointLights.push_back({ x, y, z });
+            }
+            const libconfig::Setting& directional = light["directional"];
+            for (int i = 0; i < directional.getLength(); ++i) {
+                const libconfig::Setting& l = directional[i];
+                _lights.directionalLights.push_back({ l["x"], l["y"], l["z"] });
+            }
+        } catch (const libconfig::SettingNotFoundException& e) {
+            std::cerr << "No lights found in the configuration file." << std::endl;
         }
 
     } catch (const libconfig::ParseException& e) {

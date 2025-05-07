@@ -31,3 +31,13 @@ Color Sphere::getColor() const
 {
     return _color;
 }
+
+Math::Vector3D Sphere::getPosition() const
+{
+    return _center;
+}
+
+double Sphere::getRadius() const
+{
+    return _radius;
+}

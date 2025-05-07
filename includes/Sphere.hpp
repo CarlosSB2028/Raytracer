@@ -20,6 +20,8 @@ class Sphere : public IPrimitive {
 
         double hits(const Math::Ray &ray) const override;
         Color getColor() const override;
+        Math::Vector3D getPosition() const;
+        double getRadius() const;
     private:
         Math::Vector3D _center;
         double _radius;

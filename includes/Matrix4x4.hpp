@@ -58,6 +58,12 @@ public:
         mat.m[1][3] = pos.y;
         mat.m[2][3] = pos.z;
 
+        // Homogeneous coordinate
+        mat.m[3][0] = 0;
+        mat.m[3][1] = 0;
+        mat.m[3][2] = 0;
+        mat.m[3][3] = 1;
+
         return mat;
     }
 };

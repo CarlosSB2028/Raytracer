@@ -10,8 +10,10 @@
 #include <SFML/Graphics.hpp>
 #include <thread>
 
-static void displaySFML(int width, int height, Camera &cam)
+static void displaySFML(int width, int height, Parser &parser)
 {
+    Camera cam = parser.getCamera();
+    Sphere s = parser.getSpheres()[0];
     std::cout << "SFML mode activated" << std::endl;
     sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
     sf::Image image;
@@ -24,18 +26,19 @@ static void displaySFML(int width, int height, Camera &cam)
             v = static_cast<double>(y) / (height - 1);
 
             Math::Ray r = cam.ray(u, v);
-            double t1/* = s.hits(r)*/;
+            double t1 = s.hits(r);
+            sf::Color color1 = sf::Color(s.getColor().r, s.getColor().g, s.getColor().b);
             double t2/* = s2.hits(r)*/;
             double t3/* = p.hits(r)*/;
-            // if (t3 != -1 && (t1 == -1 || t3 < t1) && (t2 == -1 || t3 < t2)) {
-            //     image.setPixel(x, y, p.getColor()); // Hit: Plane color
-            // } else if (t2 != -1 && (t1 == -1 || t2 < t1)) {
-            //     image.setPixel(x, y, s2.getColor()); // Hit: Sphere 2 color
-            // } else if (t1 != -1) {
-            //     image.setPixel(x, y, s.getColor()); // Hit: Sphere 1 color
-            // } else {
-            //     image.setPixel(x, y, sf::Color::Black); // Miss: Black pixel
-            // }
+            /*if (t3 != -1 && (t1 == -1 || t3 < t1) && (t2 == -1 || t3 < t2)) {
+                image.setPixel(x, y, p.getColor()); // Hit: Plane color
+            } else if (t2 != -1 && (t1 == -1 || t2 < t1)) {
+                image.setPixel(x, y, s2.getColor()); // Hit: Sphere 2 color
+            } else*/ if (t1 != -1) {
+                image.setPixel(x, y, color1); // Hit: Sphere 1 color
+            } else {
+                image.setPixel(x, y, sf::Color::Black); // Miss: Black pixel
+            }
         }
     }
     sf::Texture texture;
@@ -65,7 +68,7 @@ int main(int, char **av)
 
     if (sfml) {
         std::thread sfmlThread([&]() {
-            displaySFML(width, height, cam);
+            displaySFML(width, height, parser);
         });
         sfmlThread.join();
     }

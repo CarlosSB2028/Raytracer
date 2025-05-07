@@ -21,9 +21,9 @@ void Parser::parse() {
         const libconfig::Setting& res = cam["resolution"];
         _camera.setResolution(res["width"], res["height"]);
         const libconfig::Setting& pos = cam["position"];
-        double x = pos["x"];
-        double y = pos["y"];
-        double z = pos["z"];
+        int x = pos["x"];
+        int y = pos["y"];
+        int z = pos["z"];
         _camera.setPosition({ x, y, z });
         const libconfig::Setting& rot = cam["rotation"];
         x = rot["x"];
@@ -36,7 +36,7 @@ void Parser::parse() {
         std::cerr << "Parsing Spheres" << std::endl;
         // --- Spheres ---
         const libconfig::Setting& sphList = _cfg.lookup("primitives.spheres");
-        for (int i = 0; i < sphList.getLength(); ++i) {
+        for (int i = 0; i < sphList.getLength(); i++) {
             const libconfig::Setting& s = sphList[i];
             x = s["x"];
             y = s["y"];

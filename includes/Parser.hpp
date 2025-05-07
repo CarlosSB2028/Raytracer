@@ -12,7 +12,7 @@
 #include <string>
 #include <vector>
 #include "Camera.hpp"
-#include "math.hpp"
+#include "Math.hpp"
 
 /*Une fois les formes crées, ajoutez les ici/ remplacez les fausses*/
 struct Resolution { int width, height; };

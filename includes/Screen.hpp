@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "math.hpp"
+#include "Math.hpp"
 
 class Rectangle3D
 {

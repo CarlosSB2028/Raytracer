@@ -13,7 +13,6 @@ INCLUDE = -I./include -I./src
 SHARED_CXXFLAGS = $(CXXFLAGS) -fPIC
 
 NAME = raytracer
-NAME = raytracer
 
 SRC_DIR = src
 BUILD_DIR = build
@@ -22,8 +21,8 @@ LIB_DIR = lib
 RAY_SRCS = $(SRC_DIR)/main.cpp \
 	       $(SRC_DIR)/Parser.cpp \
 	       $(SRC_DIR)/Camera.cpp \
-		   $(SRC_DIR)/math.cpp \
-		   $(SRC_DIR)/libdl.cpp \
+		   $(SRC_DIR)/Math.cpp \
+		   $(SRC_DIR)/Libdl.cpp \
 		   $(SRC_DIR)/Screen.cpp \
 		   $(SRC_DIR)/Matrix4x4.cpp \
 

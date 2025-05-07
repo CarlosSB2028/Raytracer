@@ -8,7 +8,7 @@
 #ifndef MATRIX4X4_HPP_
 #define MATRIX4X4_HPP_
 
-#include "math.hpp"
+#include "Math.hpp"
 
 namespace Math {
 class Matrix4x4 {

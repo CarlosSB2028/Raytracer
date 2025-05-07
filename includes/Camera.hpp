@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "math.hpp"
+#include "Math.hpp"
 #include "Screen.hpp"
 #include "Matrix4x4.hpp"
 

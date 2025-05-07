@@ -72,21 +72,14 @@ void Parser::parse() {
             std::cerr << "Parsing Lights" << std::endl;
             // --- Lights ---
             const libconfig::Setting& light = _cfg.lookup("lights");
-            _lights.ambient = light["ambient"];
-            _lights.diffuse = light["diffuse"];
-            const libconfig::Setting& point = light["point"];
-            for (int i = 0; i < point.getLength(); ++i) {
-                const libconfig::Setting& l = point[i];
-                x = l["x"];
-                y = l["y"];
-                z = l["z"];
-                _lights.pointLights.push_back({ x, y, z });
-            }
-            const libconfig::Setting& directional = light["directional"];
-            for (int i = 0; i < directional.getLength(); ++i) {
-                const libconfig::Setting& l = directional[i];
-                _lights.directionalLights.push_back({ l["x"], l["y"], l["z"] });
-            }
+            const libconfig::Setting& ambient = light["ambient"];
+            const libconfig::Setting& col = ambient["color"];
+            Color c = { col["r"], col["g"], col["b"] };
+            float intensity = ambient["intensity"];
+            auto ambientLight = std::make_unique<AmbientLight>();
+            ambientLight->setColor(c.r, c.g, c.b);
+            ambientLight->setIntensity(intensity);
+            _lights.push_back(std::move(ambientLight));
         } catch (const libconfig::SettingNotFoundException& e) {
             std::cerr << "No lights found in the configuration file." << std::endl;
         }
@@ -104,5 +97,7 @@ void Parser::parse() {
 const Camera& Parser::getCamera() const { return _camera; }
 const std::vector<Sphere>& Parser::getSpheres() const { return _spheres; }
 const std::vector<Plane>& Parser::getPlanes() const { return _planes; }
-const LightConfig& Parser::getLights() const { return _lights; }
 
+const std::vector<std::unique_ptr<ILight>>& Parser::getLights() const {
+    return _lights;
+}

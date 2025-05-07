@@ -12,11 +12,16 @@
 #include "Math.hpp"
 #include "Color.hpp"
 
+struct hitData {
+    double distance;
+    Math::Point3D intersection;
+};
+
 class IPrimitive
 {
 public:
     virtual ~IPrimitive() = default;
-    virtual double hits(const Math::Ray &ray) const = 0;
+    virtual hitData hits(const Math::Ray &ray) const = 0;
     virtual Color getColor() const = 0;
 };
 

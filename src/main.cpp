@@ -31,6 +31,7 @@ static void displaySFML(int width, int height, Parser &parser)
             double closestDistance = -1;
             double newDistance = -1;
             Math::Point3D intersectionPoint;
+            bool enlightened = false;
 
             for (auto &sphere : spheres) {
                 hitData hitResult = sphere.hits(r);
@@ -43,11 +44,14 @@ static void displaySFML(int width, int height, Parser &parser)
             }
             //future function to apply lights at once
             if (closestDistance != -1) {
+                enlightened = false;
                 for (auto &light : lights) {
                     closestColor = light->applyLight(intersectionPoint, closestColor);
+                    enlightened = true;
                 }
             }
-
+            if (!enlightened)
+                closestColor = Color(0, 0, 0);
             sf::Color sfmlColor(closestColor.r, closestColor.g, closestColor.b);
             image.setPixel(x, y, sfmlColor);
         }

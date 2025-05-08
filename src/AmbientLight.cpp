@@ -13,18 +13,14 @@ AmbientLight::AmbientLight()
     _color = Color(255, 255, 255);
 }
 
-//maybe try _color * _intensity and then color * result?
 Color AmbientLight::applyLight(const Math::Point3D& point, Color color) const
 {
-    // printf("AmbientLight::applyLight\n");
-    // printf("Point: (%f, %f, %f)\n", point.x, point.y, point.z);
-    // printf("Color: (%d, %d, %d)\n", color.r, color.g, color.b);
-    // printf("Intensity: %f\n", _intensity);
-
     (void)point; // Unused parameter, the light is ambient
-    Color result = color * _color;
-    result = result * _intensity;
-    // printf("Result: (%d, %d, %d)\n", result.r, result.g, result.b);
+    Color result;
+    result.r = static_cast<int>(color.r * _intensity * _color.r / 255);
+    result.g = static_cast<int>(color.g * _intensity * _color.g / 255);
+    result.b = static_cast<int>(color.b * _intensity * _color.b / 255);
+
     return result;
 }
 

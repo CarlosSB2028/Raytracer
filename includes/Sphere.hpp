@@ -9,7 +9,7 @@
     #define RAYTRACER_SPHERE_H
 
 #include "./Math.hpp"
-#include "./IPrimitives.hpp"
+#include "./IPrimitive.hpp"
 #include "./Color.hpp"
 
 class Sphere : public IPrimitive {

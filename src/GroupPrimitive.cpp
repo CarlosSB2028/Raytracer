@@ -25,14 +25,6 @@ hitData GroupPrimitive::hits(const Math::Ray &ray) const
     return closestHit;
 }
 
-Color GroupPrimitive::getColor() const
-{
-    if (_primitives.empty()) {
-        return {0, 0, 0};
-    }
-    return _primitives[0]->getColor();
-}
-
 void GroupPrimitive::addPrimitive(std::unique_ptr<IPrimitive> primitive)
 {
     _primitives.push_back(std::move(primitive));

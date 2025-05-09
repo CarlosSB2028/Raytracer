@@ -106,7 +106,7 @@ void Scene::displaySFML(int width, int height)
                 if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
                     closestDistance = newDistance;
                     intersectionPoint = hitResult.intersection;
-                    sphereColor = sphere.getColor();
+                    sphereColor = sphere.getMaterial()->getColor();
                 }
             }
 
@@ -115,7 +115,7 @@ void Scene::displaySFML(int width, int height)
                 newDistance = hitResult.distance;
                 if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
                     closestDistance = newDistance;
-                    sphereColor = plane.getColor();
+                    sphereColor = plane.getMaterial()->getColor();
                     intersectionPoint = hitResult.intersection;
                 }
             }

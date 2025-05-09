@@ -10,22 +10,22 @@
 
 #include "./Math.hpp"
 #include "./IPrimitive.hpp"
-#include "./Color.hpp"
+#include "./IMaterial.hpp"
 
 class Sphere : public IPrimitive {
     public:
-        Sphere(const Math::Vector3D& position, int radius, const Color& color);
+        Sphere(const Math::Vector3D& position, int radius, std::shared_ptr<IMaterial> material);
         Sphere(const Sphere&) = default;
         Sphere& operator=(const Sphere&) = default;
 
         hitData hits(const Math::Ray &ray) const override;
-        Color getColor() const override;
+        std::shared_ptr<IMaterial> getMaterial() const;
         Math::Vector3D getPosition() const;
         double getRadius() const;
     private:
         Math::Vector3D _center;
         double _radius;
-        Color _color;
+        std::shared_ptr<IMaterial> _material;
 };
 
 #endif

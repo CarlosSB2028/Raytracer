@@ -6,6 +6,8 @@
 */
 
 #include "../includes/Parser.hpp"
+#include "../includes/FlatColorMaterial.hpp"
+#include "../includes/MirrorMaterial.hpp"
 #include <iostream>
 
 Parser::Parser(const std::string& filepath) : _filepath(filepath) {}
@@ -43,9 +45,25 @@ void Parser::parse() {
                 z = s["z"];
                 Math::Vector3D pos = { x, y, z };
                 int r = s["r"];
-                const libconfig::Setting& col = s["color"];
-                Color c = { col["r"], col["g"], col["b"] };
-                Sphere sphere(pos, r, c);
+
+                // Gestion du matériau
+                std::shared_ptr<IMaterial> material;
+                
+                if (s.exists("material")) {
+                    // Matériau spécial
+                    std::string type = s["material"];
+                    if (type == "mirror") {
+                        material = std::make_shared<MirrorMaterial>();
+                    }
+                    // Ajouter d'autres types ici si nécessaire
+                } else {
+                    // Couleur simple par défaut
+                    const libconfig::Setting& col = s["color"];
+                    Color c = { col["r"], col["g"], col["b"] };
+                    material = std::make_shared<FlatColorMaterial>(c);
+                }
+
+                Sphere sphere(pos, r, material);
                 _spheres.push_back(sphere);
             }
         } catch (const libconfig::SettingNotFoundException& e) {
@@ -69,20 +87,33 @@ void Parser::parse() {
                 z = n["z"];
                 Math::Vector3D normal = { x, y, z };
                 normal.normalized();
-                const libconfig::Setting& col = p["color"];
-                Color c = { col["r"], col["g"], col["b"] };
 
-                Plane plane(origin, normal, c);
+                // Gestion du matériau
+                std::shared_ptr<IMaterial> material;
+                
+                if (p.exists("material")) {
+                    // Matériau spécial
+                    std::string type = p["material"];
+                    if (type == "mirror") {
+                        material = std::make_shared<MirrorMaterial>();
+                    }
+                } else {
+                    // Couleur simple
+                    const libconfig::Setting& col = p["color"];
+                    Color c = { col["r"], col["g"], col["b"] };
+                    material = std::make_shared<FlatColorMaterial>(c);
+                }
+
+                Plane plane(origin, normal, material);
                 _planes.push_back(plane);
             }
         } catch (const libconfig::SettingNotFoundException& e) {
             std::cerr << "No planes found in the configuration file." << std::endl;
         }
 
+        // --- Lights ---
         try {
             std::cerr << "Parsing Lights" << std::endl;
-            // --- Lights ---
-            // Ambient Light
             const libconfig::Setting& light = _cfg.lookup("lights");
             const libconfig::Setting& ambient = light["ambient"];
             const libconfig::Setting& col = ambient["color"];
@@ -131,7 +162,6 @@ void Parser::parse() {
 const Camera& Parser::getCamera() const { return _camera; }
 const std::vector<Sphere>& Parser::getSpheres() const { return _spheres; }
 const std::vector<Plane>& Parser::getPlanes() const { return _planes; }
-
 const std::vector<std::unique_ptr<ILight>>& Parser::getLights() const {
     return _lights;
 }

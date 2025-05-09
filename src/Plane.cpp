@@ -7,8 +7,8 @@
 
 #include "../includes/Plane.hpp"
 
-Plane::Plane(const Math::Point3D &origin, const Math::Vector3D &normal, const Color &color)
-    : _origin(origin), _normal(normal), _color(color)
+Plane::Plane(const Math::Point3D &origin, const Math::Vector3D &normal, std::shared_ptr<IMaterial> material)
+    : _origin(origin), _normal(normal), _material(material)
 {
 }
 
@@ -29,9 +29,9 @@ hitData Plane::hits(const Math::Ray &ray) const
     return data;
 }
 
-Color Plane::getColor() const
+std::shared_ptr<IMaterial> Plane::getMaterial() const
 {
-    return _color;
+    return _material;
 }
 
 Math::Point3D Plane::getOrigin() const

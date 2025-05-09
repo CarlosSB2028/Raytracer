@@ -14,19 +14,13 @@
 #include "Camera.hpp"
 #include "Math.hpp"
 #include "Sphere.hpp"
+#include "Plane.hpp"
 #include "Color.hpp"
 #include "AmbientLight.hpp"
 #include <memory>
 
 /*Une fois les formes crées, ajoutez les ici/ remplacez les fausses*/
 struct Resolution { int width, height; };
-
-//FAUX
-struct Plane {
-    std::string axis;
-    int position;
-    Color color;
-};
 
 class Parser {
 public:

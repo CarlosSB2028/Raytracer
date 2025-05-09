@@ -14,19 +14,27 @@
 #include "GroupLights.hpp"
 #include "GroupPrimitive.hpp"
 #include "Scene.hpp"
+#include "Parser.hpp"
+#include "Sphere.hpp"
+#include "Plane.hpp"
+#include "ILight.hpp"
+#include <memory>
 
-class sceneBuilder
+class SceneBuilder
 {
 private:
-    scene scene;
+    std::unique_ptr<Scene> _scene;
+
 public:
-    sceneBuilder();
-    ~sceneBuilder();
-    //addPrimitive()
-    //addLight()
-    //addCamera()
+    SceneBuilder();
+    ~SceneBuilder();
 
-    //setCamera()
-    //setScreen()
+    SceneBuilder& setCamera(const Camera& camera);
+    SceneBuilder& addSphere(const Sphere& sphere);
+    SceneBuilder& addPlane(const Plane& plane);
+    SceneBuilder& addLight(std::unique_ptr<ILight> light);
+
+    SceneBuilder& buildFromParser(const Parser& parser);
+
+    std::unique_ptr<Scene> build();
 };
-

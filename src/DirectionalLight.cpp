@@ -67,3 +67,11 @@ Lighting DirectionalLight::applyLight(const Math::Point3D& point, Lighting color
     result.intensity = std::max(color.intensity, _intensity);
     return result;
 }
+
+std::unique_ptr<ILight> DirectionalLight::clone() const {
+    auto copy = std::make_unique<DirectionalLight>();
+    copy->setIntensity(_intensity);
+    copy->setColor(_color.r, _color.g, _color.b);
+    copy->setDirection(_direction.x, _direction.y, _direction.z);
+    return copy;
+}

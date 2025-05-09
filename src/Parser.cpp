@@ -104,13 +104,13 @@ void Parser::parse() {
                 const libconfig::Setting& dirCol = directional["color"];
                 Color c2 = { dirCol["r"], dirCol["g"], dirCol["b"] };
                 float intensity = directional["intensity"];
-                auto directionalLight = std::make_unique<DirectionalLight>();
-                directionalLight->setColor(c2.r, c2.g, c2.b);
-                directionalLight->setIntensity(intensity);
                 const libconfig::Setting& dir = directional["direction"];
                 int x = dir["x"];
                 int y = dir["y"];
                 int z = dir["z"];
+                auto directionalLight = std::make_unique<DirectionalLight>();
+                directionalLight->setColor(c2.r, c2.g, c2.b);
+                directionalLight->setIntensity(intensity);
                 directionalLight->setDirection(x, y, z);
                 _lights.push_back(std::move(directionalLight));
             }

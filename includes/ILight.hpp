@@ -18,6 +18,7 @@ public:
     Color color;
     float intensity;
 };
+#include <memory>
 
 class ILight {
 public:
@@ -25,6 +26,7 @@ public:
 
     // Pure virtual function to get the color of the point after light application
     virtual Lighting applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const = 0;
+    virtual std::unique_ptr<ILight> clone() const = 0;
 };
 
 #endif

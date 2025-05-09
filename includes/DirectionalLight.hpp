@@ -21,6 +21,7 @@ public:
     void setDirection(float x, float y, float z);
     Math::Vector3D getDirection(void) const;
     Lighting applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const override;
+    std::unique_ptr<ILight> clone() const override;
 
 private:
     float _intensity;

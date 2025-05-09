@@ -56,7 +56,6 @@ Lighting DirectionalLight::applyLight(const Math::Point3D& point, Lighting color
     for (const auto& primitive : primitives) {
         closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.1) {
-            std::cerr << "Light blocked by a primitive at distance: " << closestHit.distance << std::endl;
             return color; // Return the original color if the light is blocked
         }
     }

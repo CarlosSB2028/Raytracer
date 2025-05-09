@@ -68,6 +68,7 @@ void Parser::parse() {
                 y = n["y"];
                 z = n["z"];
                 Math::Vector3D normal = { x, y, z };
+                normal.normalized();
                 const libconfig::Setting& col = p["color"];
                 Color c = { col["r"], col["g"], col["b"] };
 

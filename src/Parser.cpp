@@ -58,11 +58,21 @@ void Parser::parse() {
             const libconfig::Setting& planeList = _cfg.lookup("primitives.planes");
             for (int i = 0; i < planeList.getLength(); ++i) {
                 const libconfig::Setting& p = planeList[i];
-                std::string axis = p["axis"];
-                int pos = p["position"];
+                const libconfig::Setting& o = p["origin"];
+                x = o["x"];
+                y = o["y"];
+                z = o["z"];
+                Math::Point3D origin = { x, y, z };
+                const libconfig::Setting& n = p["normal"];
+                x = n["x"];
+                y = n["y"];
+                z = n["z"];
+                Math::Vector3D normal = { x, y, z };
                 const libconfig::Setting& col = p["color"];
                 Color c = { col["r"], col["g"], col["b"] };
-                _planes.push_back({ axis, pos, c });
+
+                Plane plane(origin, normal, c);
+                _planes.push_back(plane);
             }
         } catch (const libconfig::SettingNotFoundException& e) {
             std::cerr << "No planes found in the configuration file." << std::endl;

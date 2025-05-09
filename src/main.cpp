@@ -15,6 +15,7 @@ static void displaySFML(int width, int height, Parser &parser)
     std::cout << "SFML mode activated" << std::endl;
     Camera cam = parser.getCamera();
     std::vector<Sphere> spheres = parser.getSpheres();
+    std::vector<Plane> planes = parser.getPlanes();
     const std::vector<std::unique_ptr<ILight>>& lights = parser.getLights();
 
     sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
@@ -48,6 +49,16 @@ static void displaySFML(int width, int height, Parser &parser)
                     closestDistance = newDistance;
                     intersectionPoint = hitResult.intersection;
                     sphereColor = sphere.getColor();
+                }
+            }
+
+            for (auto &plane : planes) {
+                hitData hitResult = plane.hits(r);
+                newDistance = hitResult.distance;
+                if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
+                    closestDistance = newDistance;
+                    closestColor = plane.getColor();
+                    intersectionPoint = hitResult.intersection;
                 }
             }
             //future function to apply lights at once

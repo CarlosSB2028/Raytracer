@@ -11,7 +11,7 @@
 
 class IMaterial {
     public:
-        ~IMaterial() = default;
+        virtual ~IMaterial() = default;
 
         virtual Color getColor() const = 0;
     protected:

@@ -9,7 +9,7 @@
     #define RAYTRACER_SPHERE_H
 
 #include "./Math.hpp"
-#include "./IPrimitives.hpp"
+#include "./IPrimitive.hpp"
 #include "./Color.hpp"
 
 class Sphere : public IPrimitive {
@@ -18,7 +18,7 @@ class Sphere : public IPrimitive {
         Sphere(const Sphere&) = default;
         Sphere& operator=(const Sphere&) = default;
 
-        double hits(const Math::Ray &ray) const override;
+        hitData hits(const Math::Ray &ray) const override;
         Color getColor() const override;
         Math::Vector3D getPosition() const;
         double getRadius() const;

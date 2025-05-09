@@ -18,7 +18,7 @@ hitData Plane::hits(const Math::Ray &ray) const
     data.distance = -1;
     double denom = _normal.dot(ray.getDirection());
 
-    if (std::abs(denom) > 1e-5) {
+    if (std::abs(denom) > 1e-7) {
         Math::Vector3D p0l0 = _origin - ray.getOrigin();
         data.distance = p0l0.dot(_normal) / denom;
     

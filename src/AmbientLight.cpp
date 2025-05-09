@@ -6,40 +6,54 @@
 */
 
 #include "../includes/AmbientLight.hpp"
+#include <memory>
+#include <iostream>
 
 AmbientLight::AmbientLight()
 {
-    _intensity = 0.0f;
-    _color = Color(255, 255, 255);
+    _lighting = Lighting();
+    _lighting.intensity = 0.0f;
+    _lighting.color = Color(255, 255, 255);
 }
 
-Color AmbientLight::applyLight(const Math::Point3D& point, Color color) const
+Lighting AmbientLight::applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const
 {
+    (void)primitives; // Unused parameter, the light is ambient
     (void)point; // Unused parameter, the light is ambient
-    Color result;
-    result.r = static_cast<int>(color.r * _intensity * _color.r / 255);
-    result.g = static_cast<int>(color.g * _intensity * _color.g / 255);
-    result.b = static_cast<int>(color.b * _intensity * _color.b / 255);
+    Lighting result;
 
+    result.color.r = std::min(std::max(color.color.r, _lighting.color.r) + std::min(color.color.r * color.intensity, _lighting.color.r * _lighting.intensity), 255.0f);
+    result.color.g = std::min(std::max(color.color.g, _lighting.color.g) + std::min(color.color.g * color.intensity, _lighting.color.g * _lighting.intensity), 255.0f);
+    result.color.b = std::min(std::max(color.color.b, _lighting.color.b) + std::min(color.color.b * color.intensity, _lighting.color.b * _lighting.intensity), 255.0f);
+    result.intensity = std::max(color.intensity, _lighting.intensity) + std::min(color.intensity / 2, _lighting.intensity / 2);
+    if (result.intensity > 1.0f)
+        result.intensity = 1.0f;
     return result;
 }
 
 void AmbientLight::setIntensity(float intensity)
 {
-    _intensity = intensity;
+    _lighting.intensity = intensity;
 }
 
 float AmbientLight::getIntensity() const
 {
-    return _intensity;
+    return _lighting.intensity;
 }
 
 void AmbientLight::setColor(float r, float g, float b)
 {
-    _color = Color(r, g, b);
+    _lighting.color = Color(r, g, b);
 }
 
 Color AmbientLight::getColor(void) const
 {
-    return _color;
+    return _lighting.color;
+}
+
+std::unique_ptr<ILight> AmbientLight::clone() const {
+    auto copy = std::make_unique<AmbientLight>();
+    copy->setIntensity(_lighting.intensity);
+    copy->setColor(_lighting.color.r, _lighting.color.g, _lighting.color.b);
+    return copy;
 }

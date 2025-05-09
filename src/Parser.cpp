@@ -86,6 +86,7 @@ void Parser::parse() {
                 y = n["y"];
                 z = n["z"];
                 Math::Vector3D normal = { x, y, z };
+                normal.normalized();
 
                 // Gestion du matériau
                 std::shared_ptr<IMaterial> material;
@@ -122,6 +123,28 @@ void Parser::parse() {
             ambientLight->setColor(c.r, c.g, c.b);
             ambientLight->setIntensity(intensity);
             _lights.push_back(std::move(ambientLight));
+
+            // Directional Light
+            const libconfig::Setting& directionalList = light["directional"];
+            for (int i = 0; i < directionalList.getLength(); i++) {
+                const libconfig::Setting& directional = directionalList[i];
+                if (!directional.exists("color") || !directional.exists("direction") || !directional.exists("intensity")) {
+                    std::cerr << "Invalid directional light configuration" << std::endl;
+                    continue; // Skip this light
+                }
+                const libconfig::Setting& dirCol = directional["color"];
+                Color c2 = { dirCol["r"], dirCol["g"], dirCol["b"] };
+                float intensity = directional["intensity"];
+                const libconfig::Setting& dir = directional["direction"];
+                int x = dir["x"];
+                int y = dir["y"];
+                int z = dir["z"];
+                auto directionalLight = std::make_unique<DirectionalLight>();
+                directionalLight->setColor(c2.r, c2.g, c2.b);
+                directionalLight->setIntensity(intensity);
+                directionalLight->setDirection(x, y, z);
+                _lights.push_back(std::move(directionalLight));
+            }
         } catch (const libconfig::SettingNotFoundException& e) {
             std::cerr << "No lights found in the configuration file." << std::endl;
         }

@@ -19,6 +19,7 @@ class AmbientLight : public ILight {
         void setColor(float r, float g, float b);
         Color getColor(void) const;
         Color applyLight(const Math::Point3D& point, Color color = Color(255, 255, 255)) const override;
+        std::unique_ptr<ILight> clone() const override;
     private:
         float _intensity;
         Color _color;

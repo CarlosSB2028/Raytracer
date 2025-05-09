@@ -7,6 +7,11 @@
 
 #include <iostream>
 #include "../includes/Parser.hpp"
+#include "../includes/SceneBuilder.hpp"
+#include "../includes/Camera.hpp"
+#include "../includes/Sphere.hpp"
+#include "../includes/Plane.hpp"
+#include "../includes/Scene.hpp"
 #include <SFML/Graphics.hpp>
 #include <thread>
 
@@ -53,7 +58,7 @@ static void displaySFML(int width, int height, Parser &parser)
                     intersectionPoint = hitResult.intersection;
                 }
             }
-            //future function to apply lights at once
+            // future function to apply lights at once
             if (closestDistance != -1) {
                 enlightened = false;
                 for (auto &light : lights) {
@@ -93,14 +98,8 @@ int main(int, char **av)
     bool sfml = av[2] && std::string(av[2]) == "-sfml";
     parser.parse();
     std::cout << "Parsing completed successfully!" << std::endl;
-    Camera cam = parser.getCamera();
-    auto [width, height] = cam.getResolution();
-
-    if (sfml) {
-        std::thread sfmlThread([&]() {
-            displaySFML(width, height, parser);
-        });
-        sfmlThread.join();
-    }
-    return 0;
+    SceneBuilder sceneBuilder;
+    sceneBuilder.buildFromParser(parser);
+    std::unique_ptr<Scene> scene = sceneBuilder.build();
+    scene->render(sfml);
 }

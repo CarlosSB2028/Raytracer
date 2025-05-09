@@ -10,7 +10,8 @@
 #define IPRIMITIVE_HPP
 
 #include "Math.hpp"
-#include "Color.hpp"
+#include "IMaterial.hpp"
+#include <memory>
 
 struct hitData {
     double distance;
@@ -22,7 +23,7 @@ class IPrimitive
 public:
     virtual ~IPrimitive() = default;
     virtual hitData hits(const Math::Ray &ray) const = 0;
-    virtual Color getColor() const = 0;
+    virtual std::shared_ptr<IMaterial> getMaterial() const = 0;
 };
 
 #endif

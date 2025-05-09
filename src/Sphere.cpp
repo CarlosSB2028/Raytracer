@@ -7,8 +7,8 @@
 
 #include "../includes/Sphere.hpp"
 
-Sphere::Sphere(const Math::Vector3D& position, int radius, const Color& color)
-    : _center(position), _radius(radius), _color(color)
+Sphere::Sphere(const Math::Vector3D& position, int radius, std::shared_ptr<IMaterial> material)
+    : _center(position), _radius(radius), _material(material)
 {
 }
 
@@ -38,9 +38,9 @@ hitData Sphere::hits(const Math::Ray &ray) const
     }
 }
 
-Color Sphere::getColor() const
+std::shared_ptr<IMaterial> Sphere::getMaterial() const
 {
-    return _color;
+    return _material;
 }
 
 Math::Vector3D Sphere::getPosition() const

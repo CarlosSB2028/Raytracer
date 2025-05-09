@@ -39,7 +39,7 @@ static void displaySFML(int width, int height, Parser &parser)
                 newDistance = hitResult.distance;
                 if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
                     closestDistance = newDistance;
-                    closestColor = sphere.getColor();
+                    closestColor = sphere.getMaterial()->getColor();
                     intersectionPoint = hitResult.intersection;
                 }
             }
@@ -49,7 +49,7 @@ static void displaySFML(int width, int height, Parser &parser)
                 newDistance = hitResult.distance;
                 if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
                     closestDistance = newDistance;
-                    closestColor = plane.getColor();
+                    closestColor = plane.getMaterial()->getColor();
                     intersectionPoint = hitResult.intersection;
                 }
             }

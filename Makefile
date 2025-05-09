@@ -27,6 +27,8 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/Sphere.cpp \
 		   $(SRC_DIR)/Plane.cpp \
 		   $(SRC_DIR)/Matrix4x4.cpp \
+		   $(SRC_DIR)/FlatColorMaterial.cpp \
+		   $(SRC_DIR)/MirrorMaterial.cpp \
 		   $(SRC_DIR)/AmbientLight.cpp \
 
 

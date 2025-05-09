@@ -101,15 +101,5 @@ int main(int, char **av)
     SceneBuilder sceneBuilder;
     sceneBuilder.buildFromParser(parser);
     std::unique_ptr<Scene> scene = sceneBuilder.build();
-    // scene->render(sfml);
-    Camera cam = parser.getCamera();
-    auto [width, height] = cam.getResolution();
-
-    if (sfml) {
-        std::thread sfmlThread([&]() {
-            displaySFML(width, height, parser);
-        });
-        sfmlThread.join();
-    }
-    return 0;
+    scene->render(sfml);
 }

@@ -6,6 +6,7 @@
 */
 
 #include "../includes/AmbientLight.hpp"
+#include <memory>
 
 AmbientLight::AmbientLight()
 {
@@ -42,4 +43,11 @@ void AmbientLight::setColor(float r, float g, float b)
 Color AmbientLight::getColor(void) const
 {
     return _color;
+}
+
+std::unique_ptr<ILight> AmbientLight::clone() const {
+    auto copy = std::make_unique<AmbientLight>();
+    copy->setIntensity(_intensity);
+    copy->setColor(_color.r, _color.g, _color.b);
+    return copy;
 }

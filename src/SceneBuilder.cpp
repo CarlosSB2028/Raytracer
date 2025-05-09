@@ -7,6 +7,7 @@
 
 #include "../includes/SceneBuilder.hpp"
 #include "../includes/Scene.hpp"
+#include "../includes/AmbientLight.hpp"
 #include <iostream>
 
 SceneBuilder::SceneBuilder()
@@ -53,9 +54,8 @@ SceneBuilder& SceneBuilder::buildFromParser(const Parser& parser)
         _scene->addPlane(plane);
     }
     for (const auto& light : parser.getLights()) {
-        std::cout << "LIGHTS TODO" << std::endl;
+        _scene->addLight(light->clone());
     }
-
     return *this;
 }
 

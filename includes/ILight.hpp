@@ -11,6 +11,7 @@
 
 #include "Math.hpp"
 #include "Color.hpp"
+#include <memory>
 
 class ILight {
 public:
@@ -18,6 +19,7 @@ public:
 
     // Pure virtual function to get the color of the point after light application
     virtual Color applyLight(const Math::Point3D& point, Color color) const = 0;
+    virtual std::unique_ptr<ILight> clone() const = 0;
 };
 
 #endif

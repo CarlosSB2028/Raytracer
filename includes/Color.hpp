@@ -31,8 +31,15 @@ public:
         return Color(static_cast<int>(r * scalar), static_cast<int>(g * scalar), static_cast<int>(b * scalar));
     }
 
+    Color operator*=(Color other) {
+        r = static_cast<int>(r * other.r / 255);
+        g = static_cast<int>(g * other.g / 255);
+        b = static_cast<int>(b * other.b / 255);
+        return *this;
+    }
+
     Color operator*(const Color& other) const {
-        return Color(static_cast<int>(r / 255 * other.r / 255 * 255), static_cast<int>(g / 255 * other.g / 255 * 255), static_cast<int>(b / 255 * other.b / 255 * 255));
+        return Color(static_cast<int>(r * other.r / 255), static_cast<int>(g * other.g / 255), static_cast<int>(b * other.b / 255));
     }
 };
 

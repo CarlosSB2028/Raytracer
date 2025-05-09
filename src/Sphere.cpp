@@ -26,7 +26,17 @@ hitData Sphere::hits(const Math::Ray &ray) const
     if (discriminant < 0)
         return data;
     else {
-        data.distance = (-b - sqrt(discriminant)) / (2.0 * a);
+        double sqrtDiscriminant = sqrt(discriminant);
+        double t1 = (-b - sqrtDiscriminant) / (2.0 * a);
+        double t2 = (-b + sqrtDiscriminant) / (2.0 * a);
+
+        // Return the smallest positive solution > 0.1
+        if (t1 > 0.1) {
+            data.distance = t1;
+        } else if (t2 > 0.1) {
+            data.distance = t2;
+        }
+
         if (data.distance > 0) {
             data.intersection = Math::Point3D(
                 ray.getOrigin().x + data.distance * ray.getDirection().x,

@@ -18,10 +18,9 @@ class AmbientLight : public ILight {
         float getIntensity() const;
         void setColor(float r, float g, float b);
         Color getColor(void) const;
-        Color applyLight(const Math::Point3D& point, Color color = Color(255, 255, 255)) const override;
+        Lighting applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const override;
     private:
-        float _intensity;
-        Color _color;
+        Lighting _lighting;
 };
 
 #endif /* !AMBIENTLIGHT_HPP_ */

@@ -15,6 +15,7 @@
 struct hitData {
     double distance;
     Math::Point3D intersection;
+    Math::Vector3D normal;
 };
 
 class IPrimitive

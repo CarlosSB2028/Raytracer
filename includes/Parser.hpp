@@ -16,6 +16,7 @@
 #include "Sphere.hpp"
 #include "Color.hpp"
 #include "AmbientLight.hpp"
+#include "DirectionalLight.hpp"
 #include <memory>
 
 /*Une fois les formes crées, ajoutez les ici/ remplacez les fausses*/

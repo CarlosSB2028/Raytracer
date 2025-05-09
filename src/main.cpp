@@ -20,39 +20,51 @@ static void displaySFML(int width, int height, Parser &parser)
     sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
     sf::Image image;
     image.create(width, height, sf::Color::Black);
-
+    std::vector<IPrimitive*> iprimitives;
+    for (auto &sphere : spheres) {
+        iprimitives.push_back(&sphere);
+    }
     double u, v = 0;
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
             u = static_cast<double>(x) / (width - 1);
             v = static_cast<double>(y) / (height - 1);
             Math::Ray r = cam.ray(u, v);
-            Color closestColor(0, 0, 0);
+
+            Lighting closestColor;
+            closestColor.color = Color(255, 255, 255);
+            closestColor.intensity = 0.0f;
+
             double closestDistance = -1;
             double newDistance = -1;
             Math::Point3D intersectionPoint;
             bool enlightened = false;
+            Color sphereColor;
 
             for (auto &sphere : spheres) {
                 hitData hitResult = sphere.hits(r);
                 newDistance = hitResult.distance;
                 if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
                     closestDistance = newDistance;
-                    closestColor = sphere.getColor();
                     intersectionPoint = hitResult.intersection;
+                    sphereColor = sphere.getColor();
                 }
             }
             //future function to apply lights at once
             if (closestDistance != -1) {
                 enlightened = false;
                 for (auto &light : lights) {
-                    closestColor = light->applyLight(intersectionPoint, closestColor);
+                    closestColor = light->applyLight(intersectionPoint, closestColor, iprimitives);
                     enlightened = true;
                 }
             }
             if (!enlightened)
-                closestColor = Color(0, 0, 0);
-            sf::Color sfmlColor(closestColor.r, closestColor.g, closestColor.b);
+                closestColor.color = Color(0, 0, 0);
+            else {
+                closestColor.color = closestColor.color * closestColor.intensity;
+                closestColor.color = closestColor.color * sphereColor;
+            }
+            sf::Color sfmlColor(closestColor.color.r, closestColor.color.g, closestColor.color.b);
             image.setPixel(x, y, sfmlColor);
         }
     }

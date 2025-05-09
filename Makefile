@@ -27,6 +27,7 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/Sphere.cpp \
 		   $(SRC_DIR)/Matrix4x4.cpp \
 		   $(SRC_DIR)/AmbientLight.cpp \
+		   $(SRC_DIR)/DirectionalLight.cpp \
 
 
 RAY_OBJS = $(RAY_SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)

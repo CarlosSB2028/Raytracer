@@ -15,6 +15,8 @@ static void displaySFML(int width, int height, Parser &parser)
     std::cout << "SFML mode activated" << std::endl;
     Camera cam = parser.getCamera();
     std::vector<Sphere> spheres = parser.getSpheres();
+    std::vector<Plane> planes = parser.getPlanes();
+    const std::vector<std::unique_ptr<ILight>>& lights = parser.getLights();
 
     sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
     sf::Image image;
@@ -26,18 +28,43 @@ static void displaySFML(int width, int height, Parser &parser)
             u = static_cast<double>(x) / (width - 1);
             v = static_cast<double>(y) / (height - 1);
             Math::Ray r = cam.ray(u, v);
-            sf::Color closestColor = sf::Color::Black;
+            Color closestColor(0, 0, 0);
             double closestDistance = -1;
             double newDistance = -1;
+            Math::Point3D intersectionPoint;
+            bool enlightened = false;
 
             for (auto &sphere : spheres) {
-                newDistance = sphere.hits(r);
+                hitData hitResult = sphere.hits(r);
+                newDistance = hitResult.distance;
                 if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
                     closestDistance = newDistance;
-                    closestColor = sf::Color(sphere.getColor().r, sphere.getColor().g, sphere.getColor().b);
+                    closestColor = sphere.getColor();
+                    intersectionPoint = hitResult.intersection;
                 }
             }
-            image.setPixel(x, y, closestColor);
+
+            for (auto &plane : planes) {
+                hitData hitResult = plane.hits(r);
+                newDistance = hitResult.distance;
+                if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
+                    closestDistance = newDistance;
+                    closestColor = plane.getColor();
+                    intersectionPoint = hitResult.intersection;
+                }
+            }
+            //future function to apply lights at once
+            if (closestDistance != -1) {
+                enlightened = false;
+                for (auto &light : lights) {
+                    closestColor = light->applyLight(intersectionPoint, closestColor);
+                    enlightened = true;
+                }
+            }
+            if (!enlightened)
+                closestColor = Color(0, 0, 0);
+            sf::Color sfmlColor(closestColor.r, closestColor.g, closestColor.b);
+            image.setPixel(x, y, sfmlColor);
         }
     }
     sf::Texture texture;

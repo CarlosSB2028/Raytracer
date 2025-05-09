@@ -14,25 +14,13 @@
 #include "Camera.hpp"
 #include "Math.hpp"
 #include "Sphere.hpp"
+#include "Plane.hpp"
 #include "Color.hpp"
+#include "AmbientLight.hpp"
+#include <memory>
 
 /*Une fois les formes crées, ajoutez les ici/ remplacez les fausses*/
 struct Resolution { int width, height; };
-
-//FAUX
-struct Plane {
-    std::string axis;
-    int position;
-    Color color;
-};
-
-//FAUX
-struct LightConfig {
-    float ambient;
-    float diffuse;
-    std::vector<Math::Point3D> pointLights;
-    std::vector<Math::Vector3D> directionalLights;
-};
 
 class Parser {
 public:
@@ -43,7 +31,7 @@ public:
     const Camera& getCamera() const;
     const std::vector<Sphere>& getSpheres() const;
     const std::vector<Plane>& getPlanes() const;
-    const LightConfig& getLights() const;
+    const std::vector<std::unique_ptr<ILight>>& getLights() const;
 
 private:
     libconfig::Config _cfg;
@@ -52,7 +40,7 @@ private:
     Camera _camera;
     std::vector<Sphere> _spheres;
     std::vector<Plane> _planes;
-    LightConfig _lights;
+    std::vector<std::unique_ptr<ILight>> _lights;
 };
 
 

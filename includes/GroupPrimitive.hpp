@@ -18,7 +18,6 @@ class GroupPrimitive : public IPrimitive {
         ~GroupPrimitive() noexcept override = default;
 
         hitData hits(const Math::Ray &ray) const override;
-        Color getColor() const override;
 
         void addPrimitive(std::unique_ptr<IPrimitive> primitive);
     protected:

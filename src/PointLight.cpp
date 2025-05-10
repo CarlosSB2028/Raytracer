@@ -13,7 +13,7 @@ PointLight::PointLight()
     _intensity = 0.0f;
     _color = Color(255, 255, 255);
     _position = Math::Point3D(0.0f, 0.0f, 0.0f);
-    _reach = 1.0f;
+    _reach = 500.0f;
 }
 
 void PointLight::setIntensity(float intensity)
@@ -66,24 +66,26 @@ Lighting PointLight::applyLight(const Math::Point3D& point, Lighting color, std:
     Math::Point3D shadowRayOrigin = point + lightDir * bias;
     Math::Ray shadowRay(shadowRayOrigin, lightDir);
 
-    hitData closestHit;
     for (const auto& primitive : primitives) {
-        closestHit = primitive->hits(shadowRay);
+        hitData closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.1) {
             return color; // Return the original color if the light is blocked
         }
     }
+
+    float intensityAfterTravel = _intensity;
     float distance = std::sqrt(std::pow(_position.x - point.x, 2) +
                                std::pow(_position.y - point.y, 2) +
                                std::pow(_position.z - point.z, 2));
-    color.intensity = color.intensity * std::min(_reach / distance, 1.0f);
-    if (color.intensity < 0) color.intensity = 0;
+    intensityAfterTravel = std::min(intensityAfterTravel * (1.0f - distance / _reach), _intensity);
+    if (intensityAfterTravel < 0.0f)
+        intensityAfterTravel = 0.0f;
 
     Lighting result;
-    result.color.r = std::min(std::max(color.color.r, _color.r) + std::min(color.color.r * color.intensity, _color.r * _intensity), 255.0f);
-    result.color.g = std::min(std::max(color.color.g, _color.g) + std::min(color.color.g * color.intensity, _color.g * _intensity), 255.0f);
-    result.color.b = std::min(std::max(color.color.b, _color.b) + std::min(color.color.b * color.intensity, _color.b * _intensity), 255.0f);
-    result.intensity = std::max(color.intensity, _intensity) + std::min(color.intensity / 2, _intensity / 2);
+    result.color.r = std::min(std::max(color.color.r, _color.r) + std::min(color.color.r * color.color.r * 1.0f, _color.r * intensityAfterTravel), 255.0f);
+    result.color.g = std::min(std::max(color.color.g, _color.g) + std::min(color.color.g * color.color.g * 1.0f, _color.g * intensityAfterTravel), 255.0f);
+    result.color.b = std::min(std::max(color.color.b, _color.b) + std::min(color.color.b * color.color.b * 1.0f, _color.b * intensityAfterTravel), 255.0f);
+    result.intensity = std::max(color.intensity, intensityAfterTravel) + std::min(color.intensity / 2, intensityAfterTravel / 2);
     if (result.intensity > 1.0f)
         result.intensity = 1.0f;
 
@@ -95,5 +97,6 @@ std::unique_ptr<ILight> PointLight::clone() const {
     copy->setIntensity(_intensity);
     copy->setColor(_color.r, _color.g, _color.b);
     copy->setPosition(_position.x, _position.y, _position.z);
+    copy->setReach(_reach);
     return copy;
 }

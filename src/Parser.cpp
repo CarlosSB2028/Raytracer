@@ -167,6 +167,7 @@ void Parser::parsePointLights(const libconfig::Setting& pointList) {
         const libconfig::Setting& dirCol = point["color"];
         Color c2 = { dirCol["r"], dirCol["g"], dirCol["b"] };
         float intensity = point["intensity"];
+        int reach = point["reach"];
         const libconfig::Setting& pos = point["position"];
         int x = pos["x"];
         int y = pos["y"];
@@ -175,6 +176,7 @@ void Parser::parsePointLights(const libconfig::Setting& pointList) {
         pointLight->setColor(c2.r, c2.g, c2.b);
         pointLight->setIntensity(intensity);
         pointLight->setPosition(x, y, z);
+        pointLight->setReach(reach);
         _lights.push_back(std::move(pointLight));
     }
 }

@@ -35,6 +35,15 @@ public:
     const std::vector<std::unique_ptr<ILight>>& getLights() const;
 
 private:
+    void parseCamera(const libconfig::Setting& cam);
+    void parsePrimitives(const libconfig::Setting& primitives);
+    void parseSpheres(const libconfig::Setting& sphList);
+    void parsePlanes(const libconfig::Setting& planeList);
+    void parseLights(const libconfig::Setting& light);
+    void parseAmbientLight(const libconfig::Setting& ambient);
+    void parseDirectionalLights(const libconfig::Setting& directionalList);
+    void parsePointLights(const libconfig::Setting& pointList);
+
     libconfig::Config _cfg;
     std::string _filepath;
 

@@ -30,6 +30,7 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/FlatColorMaterial.cpp \
 		   $(SRC_DIR)/MirrorMaterial.cpp \
 		   $(SRC_DIR)/AmbientLight.cpp \
+		   $(SRC_DIR)/PointLight.cpp \
 		   $(SRC_DIR)/DirectionalLight.cpp \
 		   $(SRC_DIR)/Scene.cpp \
 		   $(SRC_DIR)/SceneBuilder.cpp \

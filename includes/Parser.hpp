@@ -13,6 +13,7 @@
 #include <vector>
 #include "Camera.hpp"
 #include "Math.hpp"
+#include "PrimitiveGroup.hpp"
 #include "Sphere.hpp"
 #include "Plane.hpp"
 #include "Color.hpp"
@@ -30,8 +31,7 @@ public:
     void parse();
 
     const Camera& getCamera() const;
-    const std::vector<Sphere>& getSpheres() const;
-    const std::vector<Plane>& getPlanes() const;
+    const std::vector<std::shared_ptr<IPrimitive>>& getPrimitives() const;
     const std::vector<std::unique_ptr<ILight>>& getLights() const;
 
 private:
@@ -39,8 +39,7 @@ private:
     std::string _filepath;
 
     Camera _camera;
-    std::vector<Sphere> _spheres;
-    std::vector<Plane> _planes;
+    std::vector<std::shared_ptr<IPrimitive>> _primitives;
     std::vector<std::unique_ptr<ILight>> _lights;
 };
 

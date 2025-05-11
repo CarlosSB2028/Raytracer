@@ -74,10 +74,12 @@ void Parser::parseSpheres(const libconfig::Setting& sphList) {
             material = std::make_shared<FlatColorMaterial>(c);
         }
 
-        Sphere sphere(pos, r, material);
-        _spheres.push_back(sphere);
-    }
-}
+                Sphere sphere(pos, r, material);
+                _primitives.push_back(std::make_shared<Sphere>(sphere));
+            }
+        } catch (const libconfig::SettingNotFoundException& e) {
+            std::cerr << "No spheres found in the configuration file." << std::endl;
+        }
 
 void Parser::parsePlanes(const libconfig::Setting& planeList) {
     std::cerr << "Parsing Planes" << std::endl;
@@ -111,10 +113,12 @@ void Parser::parsePlanes(const libconfig::Setting& planeList) {
             material = std::make_shared<FlatColorMaterial>(c);
         }
 
-        Plane plane(origin, normal, material);
-        _planes.push_back(plane);
-    }
-}
+                Plane plane(origin, normal, material);
+                _primitives.push_back(std::make_shared<Plane>(plane));
+            }
+        } catch (const libconfig::SettingNotFoundException& e) {
+            std::cerr << "No planes found in the configuration file." << std::endl;
+        }
 
 void Parser::parseLights(const libconfig::Setting& light) {
     std::cerr << "Parsing Lights" << std::endl;
@@ -198,8 +202,9 @@ void Parser::parse() {
 }
 
 const Camera& Parser::getCamera() const { return _camera; }
-const std::vector<Sphere>& Parser::getSpheres() const { return _spheres; }
-const std::vector<Plane>& Parser::getPlanes() const { return _planes; }
+const std::vector<std::shared_ptr<IPrimitive>>& Parser::getPrimitives() const {
+    return _primitives;
+}
 const std::vector<std::unique_ptr<ILight>>& Parser::getLights() const {
     return _lights;
 }

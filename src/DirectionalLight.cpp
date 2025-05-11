@@ -45,10 +45,10 @@ Math::Vector3D DirectionalLight::getDirection() const
     return _direction;
 }
 
-Lighting DirectionalLight::applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const
+Lighting DirectionalLight::applyLight(const Math::Point3D& point, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
 {
     Math::Vector3D lightDir = Math::Vector3D(-_direction.x, -_direction.y, -_direction.z).normalized();
-    const double bias = 0.001; // Small offset to prevent self-intersection
+    const double bias = 0.001;
     Math::Point3D shadowRayOrigin = point + lightDir * bias;
     Math::Ray shadowRay(shadowRayOrigin, lightDir);
 
@@ -56,7 +56,7 @@ Lighting DirectionalLight::applyLight(const Math::Point3D& point, Lighting color
     for (const auto& primitive : primitives) {
         closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.1) {
-            return color; // Return the original color if the light is blocked
+            return color;
         }
     }
     Lighting result;

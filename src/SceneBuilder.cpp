@@ -25,15 +25,9 @@ SceneBuilder& SceneBuilder::setCamera(const Camera& camera)
     return *this;
 }
 
-SceneBuilder& SceneBuilder::addSphere(const Sphere& sphere)
+SceneBuilder& SceneBuilder::addPrimitive(std::shared_ptr<IPrimitive> primitive)
 {
-    _scene->addSphere(sphere);
-    return *this;
-}
-
-SceneBuilder& SceneBuilder::addPlane(const Plane& plane)
-{
-    _scene->addPlane(plane);
+    _scene->addPrimitive(primitive);
     return *this;
 }
 
@@ -53,11 +47,8 @@ SceneBuilder& SceneBuilder::buildFromParser(const Parser& parser)
 {
     _scene->setCamera(parser.getCamera());
 
-    for (const auto& sphere : parser.getSpheres()) {
-        _scene->addSphere(sphere);
-    }
-    for (const auto& plane : parser.getPlanes()) {
-        _scene->addPlane(plane);
+    for (const auto& primitive : parser.getPrimitives()) {
+        _scene->addPrimitive(primitive);
     }
     for (const auto& cylinder : parser.getCylinders()) {
         _scene->addCylinder(cylinder);

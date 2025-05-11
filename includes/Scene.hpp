@@ -13,7 +13,7 @@
 #include "Camera.hpp"
 #include "math.h"
 #include "GroupLights.hpp"
-#include "GroupPrimitive.hpp"
+#include "PrimitiveGroup.hpp"
 #include "ILight.hpp"
 #include "Sphere.hpp"
 #include "Plane.hpp"
@@ -26,9 +26,7 @@ class Scene
 {
 private:
     Camera _camera;
-    std::vector<Sphere> _spheres;
-    std::vector<Plane> _planes;
-    std::vector<Cylinder> _cylinders;
+    PrimitiveGroup _primitives;
     std::vector<std::unique_ptr<ILight>> _lights;
 
     void displaySFML(int width, int height);
@@ -38,15 +36,11 @@ public:
     ~Scene();
 
     void setCamera(const Camera& camera);
-    void addSphere(const Sphere& sphere);
-    void addPlane(const Plane& plane);
-    void addCylinder(const Cylinder& cylinder);
+    void addPrimitive(std::shared_ptr<IPrimitive> primitive);
     void addLight(std::unique_ptr<ILight> light);
 
     const Camera& getCamera() const;
-    const std::vector<Sphere>& getSpheres() const;
-    const std::vector<Plane>& getPlanes() const;
-    const std::vector<Cylinder>& getCylinders() const;
+    const PrimitiveGroup& getPrimitives() const;
     const std::vector<std::unique_ptr<ILight>>& getLights() const;
 
     void render(bool sfml = false);

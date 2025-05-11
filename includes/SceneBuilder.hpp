@@ -12,7 +12,7 @@
 #include "Screen.hpp"
 #include "Camera.hpp"
 #include "GroupLights.hpp"
-#include "GroupPrimitive.hpp"
+#include "PrimitiveGroup.hpp"
 #include "Scene.hpp"
 #include "Parser.hpp"
 #include "Sphere.hpp"
@@ -31,9 +31,7 @@ public:
     ~SceneBuilder();
 
     SceneBuilder& setCamera(const Camera& camera);
-    SceneBuilder& addSphere(const Sphere& sphere);
-    SceneBuilder& addPlane(const Plane& plane);
-    SceneBuilder& addCylinder(const Cylinder& cylinder);
+    SceneBuilder& addPrimitive(std::shared_ptr<IPrimitive> primitive);
     SceneBuilder& addLight(std::unique_ptr<ILight> light);
 
     SceneBuilder& buildFromParser(const Parser& parser);

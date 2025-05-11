@@ -22,19 +22,8 @@ void Scene::setCamera(const Camera& camera)
     _camera = camera;
 }
 
-void Scene::addSphere(const Sphere& sphere)
-{
-    _spheres.push_back(sphere);
-}
-
-void Scene::addPlane(const Plane& plane)
-{
-    _planes.push_back(plane);
-}
-
-void Scene::addCylinder(const Cylinder& cylinder)
-{
-    _cylinders.push_back(cylinder);
+void Scene::addPrimitive(std::shared_ptr<IPrimitive> primitive) {
+    _primitives.add(primitive);
 }
 
 void Scene::addLight(std::unique_ptr<ILight> light)
@@ -47,19 +36,9 @@ const Camera& Scene::getCamera() const
     return _camera;
 }
 
-const std::vector<Sphere>& Scene::getSpheres() const
+const PrimitiveGroup& Scene::getPrimitives() const
 {
-    return _spheres;
-}
-
-const std::vector<Plane>& Scene::getPlanes() const
-{
-    return _planes;
-}
-
-const std::vector<Cylinder>& Scene::getCylinders() const
-{
-    return _cylinders;
+    return _primitives;
 }
 
 const std::vector<std::unique_ptr<ILight>>& Scene::getLights() const
@@ -86,13 +65,10 @@ void Scene::displaySFML(int width, int height)
     sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
     sf::Image image;
     image.create(width, height, sf::Color::Black);
-    std::vector<IPrimitive*> iprimitives;
     double u, v = 0;
 
-    for (auto &sphere : _spheres)
-        iprimitives.push_back(&sphere);
-    for (auto &plane : _planes)
-        iprimitives.push_back(&plane);
+    // Récupère toutes les primitives du groupe
+    const auto& primitives = _primitives.getPrimitives();
 
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
@@ -105,58 +81,48 @@ void Scene::displaySFML(int width, int height)
             closestColor.intensity = 0.0f;
 
             double closestDistance = -1;
-            double newDistance = -1;
             Math::Point3D intersectionPoint;
             bool enlightened = false;
-            Color sphereColor;
+            Color objColor;
 
-            for (auto &sphere : _spheres) {
-                hitData hitResult = sphere.hits(r);
-                newDistance = hitResult.distance;
-                if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
-                    closestDistance = newDistance;
+            // Teste l'intersection avec toutes les primitives
+            for (const auto& prim : primitives) {
+                hitData hitResult = prim->hits(r);
+                if (hitResult.distance != -1 && (closestDistance == -1 || hitResult.distance < closestDistance)) {
+                    closestDistance = hitResult.distance;
                     intersectionPoint = hitResult.intersection;
-                    sphereColor = sphere.getMaterial()->getColor();
+                    objColor = prim->getMaterial()->getColor();
                 }
             }
 
-            for (auto &plane : _planes) {
-                hitData hitResult = plane.hits(r);
-                newDistance = hitResult.distance;
-                if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
-                    closestDistance = newDistance;
-                    sphereColor = plane.getMaterial()->getColor();
-                    intersectionPoint = hitResult.intersection;
-                }
-            }
-
-            for (auto &cylinder : _cylinders) {
-                hitData hitResult = cylinder.hits(r);
-                newDistance = hitResult.distance;
-                if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
-                    closestDistance = newDistance;
-                    sphereColor = cylinder.getMaterial()->getColor();
-                    intersectionPoint = hitResult.intersection;
-                }
-            }
-            // Apply light to the closest object
+            // Applique l'éclairage si intersection trouvée
             if (closestDistance != -1) {
                 enlightened = false;
-                for (auto &light : _lights) {
-                    closestColor = light->applyLight(intersectionPoint, closestColor, iprimitives);
+                for (const auto& light : _lights) {
+                    closestColor = light->applyLight(intersectionPoint, closestColor, primitives);
                     enlightened = true;
                 }
             }
-            if (!enlightened)
+
+            // Calcule la couleur finale
+            if (!enlightened) {
                 closestColor.color = Color(0, 0, 0);
-            else {
+            } else {
                 closestColor.color = closestColor.color * closestColor.intensity;
-                closestColor.color = closestColor.color * sphereColor;
+                closestColor.color = closestColor.color * objColor;
             }
-            sf::Color sfmlColor(closestColor.color.r, closestColor.color.g, closestColor.color.b);
+
+            // Dessine le pixel
+            sf::Color sfmlColor(
+                static_cast<sf::Uint8>(closestColor.color.r),
+                static_cast<sf::Uint8>(closestColor.color.g),
+                static_cast<sf::Uint8>(closestColor.color.b)
+            );
             image.setPixel(x, y, sfmlColor);
         }
     }
+
+    // Affiche l'image SFML
     sf::Texture texture;
     texture.loadFromImage(image);
     sf::Sprite sprite(texture);
@@ -164,8 +130,10 @@ void Scene::displaySFML(int width, int height)
     while (window.isOpen()) {
         sf::Event event;
         while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed || (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape))
+            if (event.type == sf::Event::Closed || 
+                (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)) {
                 window.close();
+            }
         }
         window.clear();
         window.draw(sprite);

@@ -55,6 +55,7 @@ namespace Math {
         double y;
         double z;
 
+        bool operator==(const Point3D& other) const;
         Point3D operator+(const Vector3D& vector) const;
         Point3D& operator+=(const Vector3D& vector);
         Point3D operator-(const Vector3D& vector) const;

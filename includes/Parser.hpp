@@ -13,6 +13,7 @@
 #include <vector>
 #include "Camera.hpp"
 #include "Math.hpp"
+#include "PrimitiveGroup.hpp"
 #include "Sphere.hpp"
 #include "Plane.hpp"
 #include "Cylinder.hpp"
@@ -31,19 +32,24 @@ public:
     void parse();
 
     const Camera& getCamera() const;
-    const std::vector<Sphere>& getSpheres() const;
-    const std::vector<Plane>& getPlanes() const;
-    const std::vector<Cylinder>& getCylinders() const;
+    const std::vector<std::shared_ptr<IPrimitive>>& getPrimitives() const;
     const std::vector<std::unique_ptr<ILight>>& getLights() const;
 
 private:
+    void parseCamera(const libconfig::Setting& cam);
+    void parsePrimitives(const libconfig::Setting& primitives);
+    void parseSpheres(const libconfig::Setting& sphList);
+    void parsePlanes(const libconfig::Setting& planeList);
+    void parseLights(const libconfig::Setting& light);
+    void parseAmbientLight(const libconfig::Setting& ambient);
+    void parseDirectionalLights(const libconfig::Setting& directionalList);
+    void parsePointLights(const libconfig::Setting& pointList);
+
     libconfig::Config _cfg;
     std::string _filepath;
 
     Camera _camera;
-    std::vector<Sphere> _spheres;
-    std::vector<Plane> _planes;
-    std::vector<Cylinder> _cylinders;
+    std::vector<std::shared_ptr<IPrimitive>> _primitives;
     std::vector<std::unique_ptr<ILight>> _lights;
 };
 

@@ -100,6 +100,9 @@ namespace Math {
         z += vector.z;
         return *this;
     }
+    bool Point3D::operator==(const Point3D& other) const {
+        return x == other.x && y == other.y && z == other.z;
+    }
     Point3D Point3D::operator-(const Vector3D& vector) const {
         return Point3D(x - vector.x, y - vector.y, z - vector.z);
     }

@@ -18,7 +18,7 @@ class AmbientLight : public ILight {
         float getIntensity() const;
         void setColor(float r, float g, float b);
         Color getColor(void) const;
-        Lighting applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const override;
+        Lighting applyLight(const Math::Point3D& point, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const override;
         std::unique_ptr<ILight> clone() const override;
     private:
         Lighting _lighting;

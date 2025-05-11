@@ -20,7 +20,7 @@ public:
     Color getColor(void) const;
     void setDirection(float x, float y, float z);
     Math::Vector3D getDirection(void) const;
-    Lighting applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const override;
+    Lighting applyLight(const Math::Point3D& point, Lighting color, const std::vector<std::shared_ptr<IPrimitive>> &primitives) const override;
     std::unique_ptr<ILight> clone() const override;
 
 private:

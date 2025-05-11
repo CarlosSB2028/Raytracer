@@ -31,12 +31,6 @@ SceneBuilder& SceneBuilder::addPrimitive(std::shared_ptr<IPrimitive> primitive)
     return *this;
 }
 
-SceneBuilder& SceneBuilder::addCylinder(const Cylinder& cylinder)
-{
-    _scene->addCylinder(cylinder);
-    return *this;
-}
-
 SceneBuilder& SceneBuilder::addLight(std::unique_ptr<ILight> light)
 {
     _scene->addLight(std::move(light));
@@ -49,9 +43,6 @@ SceneBuilder& SceneBuilder::buildFromParser(const Parser& parser)
 
     for (const auto& primitive : parser.getPrimitives()) {
         _scene->addPrimitive(primitive);
-    }
-    for (const auto& cylinder : parser.getCylinders()) {
-        _scene->addCylinder(cylinder);
     }
     for (const auto& light : parser.getLights()) {
         _scene->addLight(light->clone());

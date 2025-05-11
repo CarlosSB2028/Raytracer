@@ -19,6 +19,15 @@ namespace Math {
     double Vector3D::dot(const Vector3D& other) const {
         return x * other.x + y * other.y + z * other.z;
     }
+
+    Vector3D Vector3D::cross(const Vector3D& other) const {
+    return Vector3D(
+        y * other.z - z * other.y,
+        z * other.x - x * other.z,
+        x * other.y - y * other.x
+    );
+}
+
     Vector3D Vector3D::operator+(const Vector3D& other) const {
         return Vector3D(x + other.x, y + other.y, z + other.z);
     }

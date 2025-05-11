@@ -17,6 +17,7 @@
 #include "Parser.hpp"
 #include "Sphere.hpp"
 #include "Plane.hpp"
+#include "Cylinder.hpp"
 #include "ILight.hpp"
 #include <memory>
 
@@ -32,6 +33,7 @@ public:
     SceneBuilder& setCamera(const Camera& camera);
     SceneBuilder& addSphere(const Sphere& sphere);
     SceneBuilder& addPlane(const Plane& plane);
+    SceneBuilder& addCylinder(const Cylinder& cylinder);
     SceneBuilder& addLight(std::unique_ptr<ILight> light);
 
     SceneBuilder& buildFromParser(const Parser& parser);

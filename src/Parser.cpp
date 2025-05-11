@@ -111,6 +111,48 @@ void Parser::parse() {
             std::cerr << "No planes found in the configuration file." << std::endl;
         }
 
+        // --- Cylinders ---
+        try {
+            std::cerr << "Parsing Cylinders" << std::endl;
+            const libconfig::Setting& cylinderList = _cfg.lookup("primitives.cylinders");
+            for (int i = 0; i < cylinderList.getLength(); ++i) {
+                const libconfig::Setting& c = cylinderList[i];
+                const libconfig::Setting& base = c["base"];
+                x = base["x"];
+                y = base["y"];
+                z = base["z"];
+                Math::Point3D baseCenter = { x, y, z };
+                const libconfig::Setting& axis = c["axis"];
+                x = axis["x"];
+                y = axis["y"];
+                z = axis["z"];
+                Math::Vector3D axisVec = { x, y, z };
+                int radius = c["radius"];
+                int height = c["height"];
+
+                // Gestion du matériau
+                std::shared_ptr<IMaterial> material;
+                
+                if (c.exists("material")) {
+                    // Matériau spécial
+                    std::string type = c["material"];
+                    if (type == "mirror") {
+                        material = std::make_shared<MirrorMaterial>();
+                    }
+                } else {
+                    // Couleur simple
+                    const libconfig::Setting& col = c["color"];
+                    Color color = { col["r"], col["g"], col["b"] };
+                    material = std::make_shared<FlatColorMaterial>(color);
+                }
+
+                Cylinder cylinder(baseCenter, axisVec, radius, height, material);
+                _cylinders.push_back(cylinder);
+            }
+        } catch (const libconfig::SettingNotFoundException& e) {
+            std::cerr << "No cylinders found in the configuration file." << std::endl;
+        }
+
         // --- Lights ---
         try {
             std::cerr << "Parsing Lights" << std::endl;
@@ -162,6 +204,7 @@ void Parser::parse() {
 const Camera& Parser::getCamera() const { return _camera; }
 const std::vector<Sphere>& Parser::getSpheres() const { return _spheres; }
 const std::vector<Plane>& Parser::getPlanes() const { return _planes; }
+const std::vector<Cylinder>& Parser::getCylinders() const { return _cylinders; }
 const std::vector<std::unique_ptr<ILight>>& Parser::getLights() const {
     return _lights;
 }

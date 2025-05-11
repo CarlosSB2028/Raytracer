@@ -32,6 +32,11 @@ void Scene::addPlane(const Plane& plane)
     _planes.push_back(plane);
 }
 
+void Scene::addCylinder(const Cylinder& cylinder)
+{
+    _cylinders.push_back(cylinder);
+}
+
 void Scene::addLight(std::unique_ptr<ILight> light)
 {
     _lights.push_back(std::move(light));
@@ -50,6 +55,11 @@ const std::vector<Sphere>& Scene::getSpheres() const
 const std::vector<Plane>& Scene::getPlanes() const
 {
     return _planes;
+}
+
+const std::vector<Cylinder>& Scene::getCylinders() const
+{
+    return _cylinders;
 }
 
 const std::vector<std::unique_ptr<ILight>>& Scene::getLights() const
@@ -116,6 +126,16 @@ void Scene::displaySFML(int width, int height)
                 if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
                     closestDistance = newDistance;
                     sphereColor = plane.getMaterial()->getColor();
+                    intersectionPoint = hitResult.intersection;
+                }
+            }
+
+            for (auto &cylinder : _cylinders) {
+                hitData hitResult = cylinder.hits(r);
+                newDistance = hitResult.distance;
+                if (newDistance != -1 && (closestDistance == -1 || newDistance < closestDistance)) {
+                    closestDistance = newDistance;
+                    sphereColor = cylinder.getMaterial()->getColor();
                     intersectionPoint = hitResult.intersection;
                 }
             }

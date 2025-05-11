@@ -37,6 +37,12 @@ SceneBuilder& SceneBuilder::addPlane(const Plane& plane)
     return *this;
 }
 
+SceneBuilder& SceneBuilder::addCylinder(const Cylinder& cylinder)
+{
+    _scene->addCylinder(cylinder);
+    return *this;
+}
+
 SceneBuilder& SceneBuilder::addLight(std::unique_ptr<ILight> light)
 {
     _scene->addLight(std::move(light));
@@ -52,6 +58,9 @@ SceneBuilder& SceneBuilder::buildFromParser(const Parser& parser)
     }
     for (const auto& plane : parser.getPlanes()) {
         _scene->addPlane(plane);
+    }
+    for (const auto& cylinder : parser.getCylinders()) {
+        _scene->addCylinder(cylinder);
     }
     for (const auto& light : parser.getLights()) {
         _scene->addLight(light->clone());

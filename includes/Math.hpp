@@ -25,6 +25,7 @@ namespace Math {
         ~Vector3D();
         double length() const;
         double dot(const Vector3D& other) const;
+        Vector3D cross(const Vector3D& other) const;
         Vector3D normalized() const;
         double x;
         double y;

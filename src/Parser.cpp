@@ -51,74 +51,78 @@ void Parser::parsePrimitives(const libconfig::Setting& primitives) {
 
 void Parser::parseSpheres(const libconfig::Setting& sphList) {
     std::cerr << "Parsing Spheres" << std::endl;
-    for (int i = 0; i < sphList.getLength(); i++) {
-        const libconfig::Setting& s = sphList[i];
-        int x = s["x"];
-        int y = s["y"];
-        int z = s["z"];
-        Math::Vector3D pos = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
-        int r = s["r"];
+    try {
+        for (int i = 0; i < sphList.getLength(); i++) {
+            const libconfig::Setting& s = sphList[i];
+            int x = s["x"];
+            int y = s["y"];
+            int z = s["z"];
+            Math::Vector3D pos = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
+            int r = s["r"];
 
-        std::shared_ptr<IMaterial> material;
+            std::shared_ptr<IMaterial> material;
 
-        if (s.exists("material")) {
-            // Matériau spécial
-            std::string type = s["material"];
-            if (type == "mirror") {
-                material = std::make_shared<MirrorMaterial>();
+            if (s.exists("material")) {
+                // Matériau spécial
+                std::string type = s["material"];
+                if (type == "mirror") {
+                    material = std::make_shared<MirrorMaterial>();
+                }
+            } else {
+                // Couleur simple par défaut
+                const libconfig::Setting& col = s["color"];
+                Color c = { col["r"], col["g"], col["b"] };
+                material = std::make_shared<FlatColorMaterial>(c);
             }
-        } else {
-            // Couleur simple par défaut
-            const libconfig::Setting& col = s["color"];
-            Color c = { col["r"], col["g"], col["b"] };
-            material = std::make_shared<FlatColorMaterial>(c);
-        }
 
-                Sphere sphere(pos, r, material);
-                _primitives.push_back(std::make_shared<Sphere>(sphere));
-            }
-        } catch (const libconfig::SettingNotFoundException& e) {
-            std::cerr << "No spheres found in the configuration file." << std::endl;
+            Sphere sphere(pos, r, material);
+            _primitives.push_back(std::make_shared<Sphere>(sphere));
         }
+    } catch (const libconfig::SettingNotFoundException& e) {
+        std::cerr << "No spheres found in the configuration file." << std::endl;
+    }
+}
 
 void Parser::parsePlanes(const libconfig::Setting& planeList) {
     std::cerr << "Parsing Planes" << std::endl;
-    for (int i = 0; i < planeList.getLength(); ++i) {
-        const libconfig::Setting& p = planeList[i];
-        const libconfig::Setting& o = p["origin"];
-        int x = o["x"];
-        int y = o["y"];
-        int z = o["z"];
-        Math::Point3D origin = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
-        const libconfig::Setting& n = p["normal"];
-        x = n["x"];
-        y = n["y"];
-        z = n["z"];
-        Math::Vector3D normal = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
-        normal.normalized();
+    try {
+        for (int i = 0; i < planeList.getLength(); ++i) {
+            const libconfig::Setting& p = planeList[i];
+            const libconfig::Setting& o = p["origin"];
+            int x = o["x"];
+            int y = o["y"];
+            int z = o["z"];
+            Math::Point3D origin = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
+            const libconfig::Setting& n = p["normal"];
+            x = n["x"];
+            y = n["y"];
+            z = n["z"];
+            Math::Vector3D normal = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
+            normal.normalized();
 
-        // Gestion du matériau
-        std::shared_ptr<IMaterial> material;
+            // Gestion du matériau
+            std::shared_ptr<IMaterial> material;
 
-        if (p.exists("material")) {
-            // Matériau spécial
-            std::string type = p["material"];
-            if (type == "mirror") {
-                material = std::make_shared<MirrorMaterial>();
+            if (p.exists("material")) {
+                // Matériau spécial
+                std::string type = p["material"];
+                if (type == "mirror") {
+                    material = std::make_shared<MirrorMaterial>();
+                }
+            } else {
+                // Couleur simple
+                const libconfig::Setting& col = p["color"];
+                Color c = { col["r"], col["g"], col["b"] };
+                material = std::make_shared<FlatColorMaterial>(c);
             }
-        } else {
-            // Couleur simple
-            const libconfig::Setting& col = p["color"];
-            Color c = { col["r"], col["g"], col["b"] };
-            material = std::make_shared<FlatColorMaterial>(c);
-        }
 
-                Plane plane(origin, normal, material);
-                _primitives.push_back(std::make_shared<Plane>(plane));
-            }
-        } catch (const libconfig::SettingNotFoundException& e) {
-            std::cerr << "No planes found in the configuration file." << std::endl;
+            Plane plane(origin, normal, material);
+            _primitives.push_back(std::make_shared<Plane>(plane));
         }
+    } catch (const libconfig::SettingNotFoundException& e) {
+        std::cerr << "No planes found in the configuration file." << std::endl;
+    }
+}
 
 void Parser::parseLights(const libconfig::Setting& light) {
     std::cerr << "Parsing Lights" << std::endl;

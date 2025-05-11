@@ -56,7 +56,7 @@ float PointLight::getReach(void) const
     return _reach;
 }
 
-Lighting PointLight::applyLight(const Math::Point3D& point, Lighting color, std::vector<IPrimitive*> primitives) const
+Lighting PointLight::applyLight(const Math::Point3D& point, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
 {
     if (point == _position) {
         return color; // No light if the point is the same as the light position

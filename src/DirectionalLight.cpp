@@ -10,7 +10,7 @@
 
 DirectionalLight::DirectionalLight()
 {
-    _intensity = 1.0f;
+    _intensity = 0.0f;
     _color = Color(255, 255, 255);
     _direction = Math::Vector3D(0.0f, -1.0f, 0.0f);
 }

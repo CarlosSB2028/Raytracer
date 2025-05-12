@@ -12,7 +12,6 @@
 #include <stdexcept>
 
 namespace Math {
-    // ===================== Vector3D Implementations =====================
     Vector3D::Vector3D() noexcept : x(0), y(0), z(0) {}
     Vector3D::Vector3D(double x, double y, double z) noexcept : x(x), y(y), z(z) {}
     Vector3D::~Vector3D() noexcept = default;
@@ -45,7 +44,6 @@ namespace Math {
         return *this / len;
     }
 
-    // ------------ Operators ------------
     Vector3D Vector3D::operator+(const Vector3D& other) const noexcept {
         return Vector3D(x + other.x, y + other.y, z + other.z);
     }
@@ -96,7 +94,6 @@ namespace Math {
         return *this;
     }
 
-    // ===================== Point3D Implementations =====================
     Point3D::Point3D() noexcept : x(0), y(0), z(0) {}
     Point3D::Point3D(double x, double y, double z) noexcept : x(x), y(y), z(z) {}
     Point3D::~Point3D() noexcept = default;
@@ -109,7 +106,6 @@ namespace Math {
         return (*this - other).length_squared();
     }
 
-    // ------------ Operators ------------
     Point3D Point3D::operator+(const Vector3D& vector) const noexcept {
         return Point3D(x + vector.x, y + vector.y, z + vector.z);
     }
@@ -132,7 +128,6 @@ namespace Math {
         return Vector3D(x - other.x, y - other.y, z - other.z);
     }
 
-    // ===================== Ray Implementations =====================
     Ray::Ray() noexcept : origin(), direction() {}
     Ray::Ray(const Point3D& origin, const Vector3D& direction) noexcept
         : origin(origin), direction(direction) {}

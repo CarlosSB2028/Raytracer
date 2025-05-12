@@ -2,94 +2,89 @@
 ** EPITECH PROJECT, 2025
 ** raytracer
 ** File description:
-** Cylinder implementation
+** Cylinder
 */
 
 #include "../includes/Cylinder.hpp"
 #include <cmath>
 
-Cylinder::Cylinder(const Math::Point3D &base_center, const Math::Vector3D &axis, double radius, double height, std::shared_ptr<IMaterial> material)
-    : _base_center(base_center), _axis(axis.normalized()), _radius(radius), _height(height), _material(material)
-{
-    updateTransform();
-}
+Cylinder::Cylinder(const Math::Point3D& base, 
+                   const Math::Vector3D& axis,
+                   double radius,
+                   double height,
+                   std::shared_ptr<IMaterial> material)
+    : m_base(base),
+      m_axis(axis.normalized()),
+      m_radius(radius),
+      m_radius_sq(radius * radius),
+      m_height(height),
+      m_material(material) {}
 
-// Transformations
-void Cylinder::rotate(const Math::Vector3D &rotation)
-{
-    _axis = _transform.transformVector(_axis).normalized();
-    updateTransform();
-}
-
-void Cylinder::translate(const Math::Vector3D &translation)
-{
-    _base_center = _base_center + translation;
-    updateTransform();
-}
-
-// Mise à jour des matrices de transformation
-void Cylinder::updateTransform()
-{
-    Math::Vector3D up(0, 1, 0); // Axe Y par défaut
-    Math::Vector3D rotation_axis = up.cross(_axis).normalized();
-    double angle = acos(up.dot(_axis));
-
-    _transform = Math::Matrix4x4().fromRotationTranslation(rotation_axis * angle, _base_center);
-    // Calcul de l'inverse (simplifié ici, en pratique utiliser une vraie inversion)
-    _invTransform = _transform; // À remplacer par une inversion réelle si nécessaire
-}
-
-// Intersection rayon-cylindre (avec transformations)
-hitData Cylinder::hits(const Math::Ray &ray) const
-{
-    // Transforme le rayon dans l'espace local du cylindre
-    Math::Ray localRay(
-        _invTransform.transformPoint(ray.getOrigin()),
-        _invTransform.transformVector(ray.getDirection()).normalized());
-
+hitData Cylinder::hits(const Math::Ray& ray) const noexcept {
     hitData result;
-    result.distance = -1;
+    result.distance = -1.0;
 
-    // Équation du cylindre aligné avec Y dans l'espace local
-    double a = localRay.getDirection().x * localRay.getDirection().x + localRay.getDirection().z * localRay.getDirection().z;
-    double b = 2 * (localRay.getOrigin().x * localRay.getDirection().x + localRay.getOrigin().z * localRay.getDirection().z);
-    double c = localRay.getOrigin().x * localRay.getOrigin().x + localRay.getOrigin().z * localRay.getOrigin().z - _radius * _radius;
+    const Math::Vector3D oc = ray.getOrigin() - m_base;
+    const double doc = oc.dot(m_axis);
+    const double ddir = ray.getDirection().dot(m_axis);
 
-    double discriminant = b * b - 4 * a * c;
-    if (discriminant < 0)
-        return result;
+    // Surface courbe
+    const double a = ray.getDirection().dot(ray.getDirection()) - ddir * ddir;
+    const double b = 2.0 * (oc.dot(ray.getDirection()) - doc * ddir);
+    const double c = oc.dot(oc) - doc * doc - m_radius_sq;
 
-    double sqrt_discriminant = std::sqrt(discriminant);
-    double t1 = (-b - sqrt_discriminant) / (2 * a);
-    double t2 = (-b + sqrt_discriminant) / (2 * a);
+    const double discriminant = b*b - 4*a*c;
+    if (discriminant < 0) return result;
 
-    // Vérifie les hauteurs
-    auto check_height = [&](double t)
-    {
-        if (t < 0)
-            return false;
-        Math::Point3D p = localRay.getOrigin() + localRay.getDirection() * t;
-        return (p.y >= 0 && p.y <= _height);
+    const double sqrt_disc = std::sqrt(discriminant);
+    const double inv_a = 0.5 / a;
+    double t1 = (-b - sqrt_disc) * inv_a;
+    double t2 = (-b + sqrt_disc) * inv_a;
+
+    auto check_height = [&](double t) {
+        if (t < 0) return false;
+        const double h = doc + t * ddir;
+        return (h >= 0 && h <= m_height);
     };
 
-    double t = (check_height(t1)) ? t1 : (check_height(t2)) ? t2
-                                                            : -1;
-    if (t < 0)
-        return result;
+    // Bases
+    if (std::abs(ddir) > m_dot_threshold) {
+        // Base inférieure
+        double t_base = -doc / ddir;
+        if (t_base > 0) {
+            Math::Point3D p = ray.getOrigin() + ray.getDirection() * t_base;
+            if ((p - m_base).dot(p - m_base) - doc*doc <= m_radius_sq) {
+                result.distance = t_base;
+                result.intersection = p;
+                result.normal = m_axis * -1.0;
+                return result;
+            }
+        }
 
-    // Transforme le résultat dans l'espace global
+        // Base supérieure
+        double t_top = (m_height - doc) / ddir;
+        if (t_top > 0) {
+            Math::Point3D p = ray.getOrigin() + ray.getDirection() * t_top;
+            if ((p - (m_base + m_axis*m_height)).dot(p - (m_base + m_axis*m_height)) <= m_radius_sq) {
+                result.distance = t_top;
+                result.intersection = p;
+                result.normal = m_axis;
+                return result;
+            }
+        }
+    }
+
+    // Surface latérale
+    double t = check_height(t1) ? t1 : (check_height(t2) ? t2 : -1);
+    if (t < 0) return result;
+
     result.distance = t;
-    result.intersection = _transform.transformPoint(localRay.getOrigin() + localRay.getDirection() * t);
-
-    // Calcule la normale (dans l'espace local puis transformée)
-    Math::Point3D localHit = localRay.getOrigin() + localRay.getDirection() * t;
-    Math::Vector3D localNormal(localHit.x, 0, localHit.z);
-    result.normal = _transform.transformVector(localNormal).normalized();
+    result.intersection = ray.getOrigin() + ray.getDirection() * t;
+    result.normal = ((result.intersection - m_base) - m_axis*(m_axis.dot(result.intersection - m_base))).normalized();
 
     return result;
 }
 
-std::shared_ptr<IMaterial> Cylinder::getMaterial() const
-{
-    return _material;
+std::shared_ptr<IMaterial> Cylinder::getMaterial() const noexcept {
+    return m_material;
 }

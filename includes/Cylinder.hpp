@@ -10,39 +10,30 @@
 
 #include "IPrimitive.hpp"
 #include "IMaterial.hpp"
-#include "Matrix4x4.hpp"
 #include "Math.hpp"
 
 class Cylinder : public IPrimitive {
-    public:
-        Cylinder(
-            const Math::Point3D& base_center,
-            const Math::Vector3D& axis,
-            double radius,
-            double height,
-            std::shared_ptr<IMaterial> material
-        );
-        ~Cylinder() = default;
+public:
+    Cylinder(const Math::Point3D& base, 
+             const Math::Vector3D& axis,
+             double radius,
+             double height,
+             std::shared_ptr<IMaterial> material);
 
-        hitData hits(const Math::Ray& ray) const override;
-        std::shared_ptr<IMaterial> getMaterial() const override;
+    hitData hits(const Math::Ray& ray) const noexcept override;
+    std::shared_ptr<IMaterial> getMaterial() const noexcept override;
 
-        // Transformations
-        void rotate(const Math::Vector3D& rotation);
-        void translate(const Math::Vector3D& translation);
-        void scale(double factor);
+private:
+    Math::Point3D m_base;
+    Math::Vector3D m_axis;
+    double m_radius;
+    double m_radius_sq;  // Pré-calcul
+    double m_height;
+    std::shared_ptr<IMaterial> m_material;
 
-    private:
-        Math::Point3D _base_center;
-        Math::Vector3D _axis;
-        double _radius;
-        double _height;
-        std::shared_ptr<IMaterial> _material;
-        Math::Matrix4x4 _transform;  // Matrice de transformation
-        Math::Matrix4x4 _invTransform; // Matrice inverse (pour les intersections)
-
-        // Méthodes internes
-        void updateTransform();
+    // Optimisations
+    Math::Vector3D m_inv_axis; // Pour calculs rapides
+    double m_dot_threshold = 1e-6;
 };
 
-#endif // CYLINDER_HPP
+#endif

@@ -88,7 +88,7 @@ void Scene::displaySFML(int width, int height)
             // Teste l'intersection avec toutes les primitives
             for (const auto& prim : primitives) {
                 hitData hitResult = prim->hits(r);
-                if (hitResult.distance != -1 && (closestDistance == -1 || hitResult.distance < closestDistance)) {
+                if (hitResult.distance > 0 && (closestDistance == -1 || hitResult.distance < closestDistance)) {
                     closestDistance = hitResult.distance;
                     intersectionPoint = hitResult.intersection;
                     objColor = prim->getMaterial()->getColor();
@@ -96,7 +96,7 @@ void Scene::displaySFML(int width, int height)
             }
 
             // Applique l'éclairage si intersection trouvée
-            if (closestDistance != -1) {
+            if (closestDistance > 0) {
                 enlightened = false;
                 for (const auto& light : _lights) {
                     closestColor = light->applyLight(intersectionPoint, closestColor, primitives);

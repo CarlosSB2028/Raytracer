@@ -15,7 +15,7 @@ hitData PrimitiveGroup::hits(const Math::Ray &ray) const {
 
     for (const auto &primitive : _primitives) {
         hitData currentHit = primitive->hits(ray);
-        if (currentHit.distance != -1 && (closestHit.distance == -1 || currentHit.distance < closestHit.distance)) {
+        if (currentHit.distance > 0 && (closestHit.distance == -1 || currentHit.distance < closestHit.distance)) {
             closestHit = currentHit; // Copie tous les champs (distance, intersection, normal)
         }
     }

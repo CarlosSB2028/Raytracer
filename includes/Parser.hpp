@@ -40,6 +40,7 @@ private:
     void parsePrimitives(const libconfig::Setting& primitives);
     void parseSpheres(const libconfig::Setting& sphList);
     void parsePlanes(const libconfig::Setting& planeList);
+    void parseCylinders(const libconfig::Setting& cylList);
     void parseLights(const libconfig::Setting& light);
     void parseAmbientLight(const libconfig::Setting& ambient);
     void parseDirectionalLights(const libconfig::Setting& directionalList);

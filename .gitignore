@@ -5,3 +5,5 @@ README.md
 .vscode
 raytracer
 push_script.sh
+*.ppm
+*.txt

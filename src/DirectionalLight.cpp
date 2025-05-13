@@ -142,10 +142,6 @@ Lighting DirectionalLight::applyLight(const Math::Point3D& point, const Math::Ve
     result.color.r = std::min(255, diffuse.r + specular.r);
     result.color.g = std::min(255, diffuse.g + specular.g);
     result.color.b = std::min(255, diffuse.b + specular.b);
-    if (result.color.r == 255) {
-        std::cout << "color: " << result.color.r << " " << result.color.g << " " << result.color.b << std::endl;
-        std::cout << "point: " << point.x << " " << point.y << " " << point.z << std::endl;
-    }
     if (result.color.r > 0 && result.color.g > 0 && result.color.b > 0) {
         return enhanceColor(result, baseColor);
     } else {

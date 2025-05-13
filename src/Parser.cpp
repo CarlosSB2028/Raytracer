@@ -187,11 +187,17 @@ void Parser::parsePointLights(const libconfig::Setting& pointList) {
         int x = pos["x"];
         int y = pos["y"];
         int z = pos["z"];
+        float diffuse = point["diffuseCoeff"];
+        float specular = point["specularCoeff"];
+        int shininess = point["shininess"];
         auto pointLight = std::make_unique<PointLight>();
         pointLight->setColor(c2.r, c2.g, c2.b);
         pointLight->setIntensity(intensity);
         pointLight->setPosition(x, y, z);
         pointLight->setReach(reach);
+        pointLight->setDiffuseCoeff(diffuse);
+        pointLight->setSpecularCoeff(specular);
+        pointLight->setShininess(shininess);
         _lights.push_back(std::move(pointLight));
     }
 }

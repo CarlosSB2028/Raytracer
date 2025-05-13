@@ -5,8 +5,8 @@
 ** LimitedCylinder
 */
 
-#ifndef CYLINDER_HPP
-#define CYLINDER_HPP
+#ifndef LIMITEDCYLINDER_HPP
+#define LIMITEDCYLINDER_HPP
 
 #include "IPrimitive.hpp"
 #include "IMaterial.hpp"

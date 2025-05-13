@@ -17,7 +17,6 @@ public:
     Cylinder(const Math::Point3D& base, 
              const Math::Vector3D& axis,
              double radius,
-             double height,
              std::shared_ptr<IMaterial> material);
 
     hitData hits(const Math::Ray& ray) const noexcept override;
@@ -28,7 +27,6 @@ private:
     Math::Vector3D m_axis;
     double m_radius;
     double m_radius_sq;  // Pré-calcul
-    double m_height;
     std::shared_ptr<IMaterial> m_material;
 
     // Optimisations

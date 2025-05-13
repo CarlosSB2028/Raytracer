@@ -37,7 +37,7 @@ void Parser::parseCamera(const libconfig::Setting& cam) {
 }
 
 void Parser::parsePrimitives(const libconfig::Setting& primitives) {
-    if (!primitives.exists("spheres") && !primitives.exists("planes") && !primitives.exists("cylinders")) {
+    if (!primitives.exists("spheres") && !primitives.exists("planes") && !primitives.exists("cylinders") && !primitives.exists("limitedCylinders")) {
         std::cerr << "No primitives found in the configuration file." << std::endl;
         return; // Skip this primitives
     }
@@ -49,6 +49,9 @@ void Parser::parsePrimitives(const libconfig::Setting& primitives) {
     }
     if (primitives.exists("cylinders")) {
         parseCylinders(primitives.lookup("cylinders"));
+    }
+    if (primitives.exists("limitedCylinders")) {
+        parseLimitedCylinders(primitives.lookup("limitedCylinders"));
     }
 }
 
@@ -144,6 +147,48 @@ void Parser::parseCylinders(const libconfig::Setting& cylList) {
             Math::Vector3D axis = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
             int rInt = c["radius"];
             double r = static_cast<double>(rInt);
+
+            // Gestion du matériau
+            std::shared_ptr<IMaterial> material;
+
+            if (c.exists("material")) {
+                // Matériau spécial
+                std::string type = c["material"];
+                if (type == "mirror") {
+                    material = std::make_shared<MirrorMaterial>();
+                }
+            } else {
+                // Couleur simple
+                const libconfig::Setting& col = c["color"];
+                Color color = { col["r"], col["g"], col["b"] };
+                material = std::make_shared<FlatColorMaterial>(color);
+            }
+
+            Cylinder cylinder(base, axis, r, material);
+            _primitives.push_back(std::make_shared<Cylinder>(cylinder));
+        }
+    } catch (const libconfig::SettingNotFoundException& e) {
+        std::cerr << "No cylinders found in the configuration file." << std::endl;
+    }
+}
+
+void Parser::parseLimitedCylinders(const libconfig::Setting& cylList) {
+    std::cerr << "Parsing Limited Cylinders" << std::endl;
+    try {
+        for (int i = 0; i < cylList.getLength(); ++i) {
+            const libconfig::Setting& c = cylList[i];
+            const libconfig::Setting& o = c["base"];
+            int x = o["x"];
+            int y = o["y"];
+            int z = o["z"];
+            Math::Point3D base = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
+            const libconfig::Setting& n = c["axis"];
+            x = n["x"];
+            y = n["y"];
+            z = n["z"];
+            Math::Vector3D axis = { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) };
+            int rInt = c["radius"];
+            double r = static_cast<double>(rInt);
             int hInt = c["height"];
             double h = static_cast<double>(hInt);
 
@@ -163,11 +208,11 @@ void Parser::parseCylinders(const libconfig::Setting& cylList) {
                 material = std::make_shared<FlatColorMaterial>(color);
             }
 
-            Cylinder cylinder(base, axis, r, h, material);
-            _primitives.push_back(std::make_shared<Cylinder>(cylinder));
+            LimitedCylinder limitedCylinder(base, axis, r, h, material);
+            _primitives.push_back(std::make_shared<LimitedCylinder>(limitedCylinder));
         }
     } catch (const libconfig::SettingNotFoundException& e) {
-        std::cerr << "No cylinders found in the configuration file." << std::endl;
+        std::cerr << "No limited cylinders found in the configuration file." << std::endl;
     }
 }
 

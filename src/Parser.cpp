@@ -71,6 +71,7 @@ void Parser::parsePrimitives(const libconfig::Setting &primitives) {
   if (registeredTypes.empty()) {
     std::cerr << "No primitive plugins registered, using legacy parsing methods"
               << std::endl;
+
     if (primitives.exists("spheres")) {
       parseSpheres(primitives["spheres"]);
     }

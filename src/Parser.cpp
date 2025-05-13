@@ -143,6 +143,7 @@ void Parser::parseAmbientLight(const libconfig::Setting& ambient) {
 }
 
 void Parser::parseDirectionalLights(const libconfig::Setting& directionalList) {
+    std::cerr << "Parsing Directional Lights" << std::endl;
     for (int i = 0; i < directionalList.getLength(); i++) {
         const libconfig::Setting& directional = directionalList[i];
         if (!directional.exists("color") || !directional.exists("direction") || !directional.exists("intensity")) {
@@ -156,10 +157,16 @@ void Parser::parseDirectionalLights(const libconfig::Setting& directionalList) {
         int x = dir["x"];
         int y = dir["y"];
         int z = dir["z"];
+        float diffuse = directional["diffuseCoeff"];
+        float specular = directional["specularCoeff"];
+        int shininess = directional["shininess"];
         auto directionalLight = std::make_unique<DirectionalLight>();
         directionalLight->setColor(c2.r, c2.g, c2.b);
         directionalLight->setIntensity(intensity);
         directionalLight->setDirection(x, y, z);
+        directionalLight->setDiffuseCoeff(diffuse);
+        directionalLight->setSpecularCoeff(specular);
+        directionalLight->setShininess(shininess);
         _lights.push_back(std::move(directionalLight));
     }
 }

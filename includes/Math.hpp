@@ -30,6 +30,7 @@ namespace Math {
         double y;
         double z;
 
+        Vector3D operator-() const;
         Vector3D operator+(const Vector3D& other) const;
         Vector3D& operator+=(const Vector3D& other);
         Vector3D operator-(const Vector3D& other) const;
@@ -42,6 +43,7 @@ namespace Math {
         Vector3D& operator*=(double opps);
         Vector3D operator/(double opps) const;
         Vector3D& operator/=(double opps);
+        bool operator==(const Vector3D& other) const;
     };
 
     class Point3D
@@ -80,5 +82,8 @@ namespace Math {
         void setOrigin(const Point3D& origin) {this->origin = origin;}
         void setDirection(const Vector3D& direction) {this->direction = direction;}
     };
+    inline Vector3D reflect(const Vector3D& incident, const Vector3D& normal) {
+        return incident - normal * (2 * incident.dot(normal));
+    }
 }
 #endif // MATH_HPP

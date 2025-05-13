@@ -6,6 +6,7 @@
 */
 
 #include "../includes/Scene.hpp"
+#include "../includes/AmbientLight.hpp"
 #include <iostream>
 #include <thread>
 
@@ -80,26 +81,31 @@ void Scene::displaySFML(int width, int height)
             closestColor.color = Color(255, 255, 255);
             closestColor.intensity = 0.0f;
 
-            double closestDistance = -1;
-            Math::Point3D intersectionPoint;
             bool enlightened = false;
             Color objColor;
+            hitData closestPoint;
+            closestPoint.distance = -1;
+            closestPoint.intersection = Math::Point3D(0, 0, 0);
+            closestPoint.normal = Math::Vector3D(0, 0, 0);
+            Lighting ambientLight = { Color(0, 0, 0), 0.0f };
 
             // Teste l'intersection avec toutes les primitives
             for (const auto& prim : primitives) {
                 hitData hitResult = prim->hits(r);
-                if (hitResult.distance != -1 && (closestDistance == -1 || hitResult.distance < closestDistance)) {
-                    closestDistance = hitResult.distance;
-                    intersectionPoint = hitResult.intersection;
+                if (hitResult.distance > 0 && (closestPoint.distance < 0 || hitResult.distance < closestPoint.distance)) {
                     objColor = prim->getMaterial()->getColor();
+                    closestPoint = hitResult;
                 }
             }
 
             // Applique l'éclairage si intersection trouvée
-            if (closestDistance != -1) {
+            if (closestPoint.distance > 0) {
                 enlightened = false;
                 for (const auto& light : _lights) {
-                    closestColor = light->applyLight(intersectionPoint, closestColor, primitives);
+                    if (dynamic_cast<AmbientLight*>(light.get())) {
+                        ambientLight = light->applyLight(closestPoint.intersection, closestPoint.normal, _camera.getPosition(), ambientLight, primitives);
+                    }
+                    closestColor = light->applyLight(closestPoint.intersection, closestPoint.normal, _camera.getPosition(), closestColor, primitives);
                     enlightened = true;
                 }
             }
@@ -108,15 +114,17 @@ void Scene::displaySFML(int width, int height)
             if (!enlightened) {
                 closestColor.color = Color(0, 0, 0);
             } else {
+                ambientLight.color = ambientLight.color * ambientLight.intensity;
+                ambientLight.color = ambientLight.color * objColor;
                 closestColor.color = closestColor.color * closestColor.intensity;
                 closestColor.color = closestColor.color * objColor;
             }
 
             // Dessine le pixel
             sf::Color sfmlColor(
-                static_cast<sf::Uint8>(closestColor.color.r),
-                static_cast<sf::Uint8>(closestColor.color.g),
-                static_cast<sf::Uint8>(closestColor.color.b)
+                std::max(static_cast<sf::Uint8>(closestColor.color.r), static_cast<sf::Uint8>(ambientLight.color.r)),
+                std::max(static_cast<sf::Uint8>(closestColor.color.g), static_cast<sf::Uint8>(ambientLight.color.g)),
+                std::max(static_cast<sf::Uint8>(closestColor.color.b), static_cast<sf::Uint8>(ambientLight.color.b))
             );
             image.setPixel(x, y, sfmlColor);
         }
@@ -130,7 +138,7 @@ void Scene::displaySFML(int width, int height)
     while (window.isOpen()) {
         sf::Event event;
         while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed || 
+            if (event.type == sf::Event::Closed ||
                 (event.type == sf::Event::KeyPressed && event.key.code == sf::Keyboard::Escape)) {
                 window.close();
             }

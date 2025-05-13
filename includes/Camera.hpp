@@ -32,6 +32,7 @@ class Camera {
     void setResolution(int width, int height);
 
     std::pair<int, int> getResolution() const;
+    Math::Point3D getPosition() const;
 
     Math::Ray ray(double u, double v) const;
 };

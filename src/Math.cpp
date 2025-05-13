@@ -22,6 +22,9 @@ namespace Math {
     Vector3D Vector3D::operator+(const Vector3D& other) const {
         return Vector3D(x + other.x, y + other.y, z + other.z);
     }
+    Vector3D Vector3D::operator-() const {
+        return Vector3D(-x, -y, -z);
+    }
     Vector3D& Vector3D::operator+=(const Vector3D& other) {
         x += other.x;
         y += other.y;
@@ -71,6 +74,9 @@ namespace Math {
     }
     Vector3D Vector3D::operator/(double opps) const {
         return Vector3D(x / opps, y / opps, z / opps);
+    }
+    bool Vector3D::operator==(const Vector3D& other) const {
+        return x == other.x && y == other.y && z == other.z;
     }
     Vector3D& Vector3D::operator/=(double opps) {
         x /= opps;

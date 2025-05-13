@@ -12,10 +12,12 @@
 Cone::Cone(const Math::Point3D& apex, 
            const Math::Vector3D& axis,
            double angle,
-           std::shared_ptr<IMaterial> material)
+           std::shared_ptr<IMaterial> material, 
+           double height)
     : m_apex(apex),
       m_axis(axis.normalized()),
       m_angle(angle),
+      m_height(height),
       m_material(material) {
     m_angle_cos_sq = std::cos(angle) * std::cos(angle);
 }
@@ -47,8 +49,9 @@ hitData Cone::hits(const Math::Ray& ray) const noexcept {
         Math::Point3D intersection = ray.at(t);
         Math::Vector3D from_apex = intersection - m_apex;
 
-        // Vérifier que l'intersection est dans la bonne direction de l'axe
-        if (from_apex.dot(m_axis) < 0) {
+        // Vérifier que l'intersection est dans la bonne direction et dans la hauteur
+        double height_projection = from_apex.dot(m_axis);
+        if (height_projection < 0 && -height_projection <= m_height) {
             result.distance = t;
             result.intersection = intersection;
             Math::Vector3D normal = (from_apex - m_axis * from_apex.dot(m_axis)).normalized();

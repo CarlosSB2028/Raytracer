@@ -18,7 +18,8 @@ public:
     Cone(const Math::Point3D& apex, 
          const Math::Vector3D& axis,
          double angle,
-         std::shared_ptr<IMaterial> material);
+         std::shared_ptr<IMaterial> material, 
+         double height = std::numeric_limits<double>::infinity());
 
     hitData hits(const Math::Ray& ray) const noexcept override;
     std::shared_ptr<IMaterial> getMaterial() const noexcept override;
@@ -28,6 +29,7 @@ private:
     Math::Vector3D m_axis;
     double m_angle;
     double m_angle_cos_sq;  // Pré-calcul pour optimisation
+    double m_height;        // Hauteur maximale
     std::shared_ptr<IMaterial> m_material;
 };
 

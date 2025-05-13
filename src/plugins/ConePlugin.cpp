@@ -16,6 +16,7 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
     Math::Point3D apex;
     Math::Vector3D axis;
     double angle;
+    double height;
 
     if (setting.exists("apex")) {
       const libconfig::Setting &a = setting["apex"];
@@ -46,6 +47,12 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
           (setting.getPath() + ".angle").c_str());
     }
 
+    if (setting.exists("height")) {
+      height = (double)((int)setting["height"]);
+    } else {
+      height = std::numeric_limits<double>::infinity();
+    }
+
     std::shared_ptr<IMaterial> material;
 
     if (setting.exists("material")) {
@@ -66,7 +73,7 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
       material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
     }
 
-    return std::make_shared<Cone>(apex, axis, angle, material);
+    return std::make_shared<Cone>(apex, axis, angle, material, height);
   } catch (const libconfig::SettingNotFoundException &e) {
     std::cerr << "Missing setting in cone config: " << e.getPath()
               << std::endl;

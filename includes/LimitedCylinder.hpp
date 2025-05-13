@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** raytracer
 ** File description:
-** Cylinder
+** LimitedCylinder
 */
 
 #ifndef CYLINDER_HPP
@@ -12,9 +12,9 @@
 #include "IMaterial.hpp"
 #include "Math.hpp"
 
-class Cylinder : public IPrimitive {
+class LimitedCylinder : public IPrimitive {
 public:
-    Cylinder(const Math::Point3D& base, 
+    LimitedCylinder(const Math::Point3D& base, 
              const Math::Vector3D& axis,
              double radius,
              double height,

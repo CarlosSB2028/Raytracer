@@ -16,7 +16,7 @@
 #include "PrimitiveGroup.hpp"
 #include "Sphere.hpp"
 #include "Plane.hpp"
-#include "Cylinder.hpp"
+#include "LimitedCylinder.hpp"
 #include "Color.hpp"
 #include "AmbientLight.hpp"
 #include "DirectionalLight.hpp"

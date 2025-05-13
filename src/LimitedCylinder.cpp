@@ -2,14 +2,14 @@
 ** EPITECH PROJECT, 2025
 ** raytracer
 ** File description:
-** Improved Cylinder implementation
+** Improved LimitedCylinder implementation
 */
 
-#include "../includes/Cylinder.hpp"
+#include "../includes/LimitedCylinder.hpp"
 #include <cmath>
 #include <limits>
 
-Cylinder::Cylinder(const Math::Point3D& base, 
+LimitedCylinder::LimitedCylinder(const Math::Point3D& base, 
                    const Math::Vector3D& axis,
                    double radius,
                    double height,
@@ -20,7 +20,7 @@ Cylinder::Cylinder(const Math::Point3D& base,
       m_height(height),
       m_material(material) {}
 
-hitData Cylinder::hits(const Math::Ray& ray) const noexcept {
+hitData LimitedCylinder::hits(const Math::Ray& ray) const noexcept {
     hitData result;
     result.distance = -1.0;
     double min_distance = std::numeric_limits<double>::max();
@@ -29,7 +29,7 @@ hitData Cylinder::hits(const Math::Ray& ray) const noexcept {
     const double doc = oc.dot(m_axis);
     const double ddir = ray.getDirection().dot(m_axis);
 
-    // Check cylinder caps
+    // Check limitedCylinder caps
     if (std::abs(ddir) > 1e-6) {
         // Bottom cap
         double t_bottom = -doc / ddir;
@@ -95,6 +95,6 @@ hitData Cylinder::hits(const Math::Ray& ray) const noexcept {
     return result;
 }
 
-std::shared_ptr<IMaterial> Cylinder::getMaterial() const noexcept {
+std::shared_ptr<IMaterial> LimitedCylinder::getMaterial() const noexcept {
     return m_material;
 }

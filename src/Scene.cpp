@@ -98,7 +98,6 @@ void Scene::displaySFML(int width, int height)
                 }
             }
 
-            // Applique l'éclairage si intersection trouvée
             if (closestPoint.distance > 0) {
                 enlightened = false;
                 for (const auto& light : _lights) {
@@ -120,7 +119,6 @@ void Scene::displaySFML(int width, int height)
                 closestColor.color = closestColor.color * objColor;
             }
 
-            // Dessine le pixel
             sf::Color sfmlColor(
                 std::max(static_cast<sf::Uint8>(closestColor.color.r), static_cast<sf::Uint8>(ambientLight.color.r)),
                 std::max(static_cast<sf::Uint8>(closestColor.color.g), static_cast<sf::Uint8>(ambientLight.color.g)),

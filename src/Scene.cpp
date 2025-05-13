@@ -115,7 +115,7 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
                                static_cast<sf::Uint8>(closestColor.color.b)};
     }
 
-    if (y % (height / 10) == 0) {
+    if (height >= 10 && y % (height / 10) == 0) {
       std::cout << "Rendering... " << (y * 100 / height) << "%" << std::endl;
     }
   }

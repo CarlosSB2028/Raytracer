@@ -17,6 +17,7 @@
 #include "Parser.hpp"
 #include "Sphere.hpp"
 #include "Plane.hpp"
+#include "Cylinder.hpp"
 #include "ILight.hpp"
 #include <memory>
 

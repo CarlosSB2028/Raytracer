@@ -9,76 +9,79 @@
 #ifndef MATH_HPP
 #define MATH_HPP
 
-#include <math.h>
-#include <vector>
+#include <cmath>
+#include <limits>
 #include <stdexcept>
 
 namespace Math {
-    inline double toRadians(double degrees) {
+    inline double toRadians(double degrees) noexcept {
         return degrees * (M_PI / 180.0);
     }
-    class Vector3D
-    {
+
+    inline double toDegrees(double radians) noexcept {
+        return radians * (180.0 / M_PI);
+    }
+
+    class Vector3D {
     public:
-        Vector3D();
-        Vector3D(double x, double y, double z);
-        ~Vector3D();
-        double length() const;
-        double dot(const Vector3D& other) const;
+        double x, y, z;
+
+        Vector3D() noexcept;
+        Vector3D(double x, double y, double z) noexcept;
+        ~Vector3D() noexcept;
+
+        double length() const noexcept;
+        double length_squared() const noexcept;
+        double dot(const Vector3D& other) const noexcept;
+        Vector3D cross(const Vector3D& other) const noexcept;
         Vector3D normalized() const;
-        double x;
-        double y;
-        double z;
 
-        Vector3D operator+(const Vector3D& other) const;
-        Vector3D& operator+=(const Vector3D& other);
-        Vector3D operator-(const Vector3D& other) const;
-        Vector3D& operator-=(const Vector3D& other);
-        Vector3D operator*(const Vector3D& other) const;
-        Vector3D& operator*=(const Vector3D& other);
-        Vector3D operator/(const Vector3D& other) const;
-        Vector3D& operator/=(const Vector3D& other);
-        Vector3D operator*(double opps) const;
-        Vector3D& operator*=(double opps);
-        Vector3D operator/(double opps) const;
-        Vector3D& operator/=(double opps);
+        Vector3D operator+(const Vector3D& other) const noexcept;
+        Vector3D& operator+=(const Vector3D& other) noexcept;
+        Vector3D operator-(const Vector3D& other) const noexcept;
+        Vector3D& operator-=(const Vector3D& other) noexcept;
+        Vector3D operator*(double scalar) const noexcept;
+        Vector3D& operator*=(double scalar) noexcept;
+        Vector3D operator/(double scalar) const;
+        Vector3D& operator/=(double scalar);
     };
 
-    class Point3D
-    {
+    class Point3D {
     public:
-        Point3D();
-        Point3D(double x, double y, double z);
-        ~Point3D();
-        double x;
-        double y;
-        double z;
+        double x, y, z;
 
-        bool operator==(const Point3D& other) const;
-        Point3D operator+(const Vector3D& vector) const;
-        Point3D& operator+=(const Vector3D& vector);
-        Point3D operator-(const Vector3D& vector) const;
-        Point3D& operator-=(const Vector3D& vector);
-        Vector3D operator-(const Point3D& other) const;
-        Vector3D operator+(const Point3D& other) const;
+        Point3D() noexcept;
+        Point3D(double x, double y, double z) noexcept;
+        ~Point3D() noexcept;
+
+        double distance_to(const Point3D& other) const noexcept;
+        double distance_squared(const Point3D& other) const noexcept;
+
+        Point3D operator+(const Vector3D& vector) const noexcept;
+        Point3D& operator+=(const Vector3D& vector) noexcept;
+        bool operator==(const Point3D& other) const noexcept;
+        Vector3D operator-(const Point3D& other) const noexcept;
     };
 
-    class Ray
-    {
+    class Ray {
     private:
         Point3D origin;
         Vector3D direction;
+
     public:
-        Ray() = default;
-        Ray(const Point3D& origin, const Vector3D& direction)
-            : origin(origin), direction(direction) {}
-        ~Ray() = default;
+        Ray() noexcept;
+        Ray(const Point3D& origin, const Vector3D& direction) noexcept;
+        ~Ray() noexcept;
 
-        const Point3D& getOrigin() const {return origin;}
-        const Vector3D& getDirection() const {return direction;}
+        // Original functions
+        const Point3D& getOrigin() const noexcept;
+        const Vector3D& getDirection() const noexcept;
+        void setOrigin(const Point3D& origin) noexcept;
+        void setDirection(const Vector3D& direction) noexcept;
 
-        void setOrigin(const Point3D& origin) {this->origin = origin;}
-        void setDirection(const Vector3D& direction) {this->direction = direction;}
+        // New utility function
+        Point3D at(double t) const noexcept;
     };
-}
+} // namespace Math
+
 #endif // MATH_HPP

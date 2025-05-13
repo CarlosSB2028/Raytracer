@@ -17,6 +17,7 @@
 #include "ILight.hpp"
 #include "Sphere.hpp"
 #include "Plane.hpp"
+#include "Cylinder.hpp"
 #include <vector>
 #include <memory>
 #include <SFML/Graphics.hpp>

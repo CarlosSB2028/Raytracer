@@ -281,8 +281,8 @@ void Parser::parseCylinders(const libconfig::Setting &cylList) {
         material = std::make_shared<FlatColorMaterial>(color);
       }
 
-      Cylinder cylinder(base, axis, r, h, material);
-      _primitives.push_back(std::make_shared<Cylinder>(cylinder));
+      LimitedCylinder cylinder(base, axis, r, h, material);
+      _primitives.push_back(std::make_shared<LimitedCylinder>(cylinder));
     }
   } catch (const libconfig::SettingNotFoundException &e) {
     std::cerr << "No cylinders found in the configuration file." << std::endl;

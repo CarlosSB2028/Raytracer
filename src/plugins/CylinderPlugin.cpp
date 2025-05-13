@@ -7,6 +7,7 @@
 
 #include "../../includes/Cylinder.hpp"
 #include "../../includes/FlatColorMaterial.hpp"
+#include "../../includes/LimitedCylinder.hpp"
 #include "../../includes/MirrorMaterial.hpp"
 #include "../plugin/PrimitiveFactory.hpp"
 #include <iostream>
@@ -74,7 +75,8 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
       material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
     }
 
-    return std::make_shared<Cylinder>(base, axis, radius, height, material);
+    return std::make_shared<LimitedCylinder>(base, axis, radius, height,
+                                             material);
   } catch (const libconfig::SettingNotFoundException &e) {
     std::cerr << "Missing setting in cylinder config: " << e.getPath()
               << std::endl;

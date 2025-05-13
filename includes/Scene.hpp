@@ -8,40 +8,49 @@
 
 #pragma once
 
-#include "Math.hpp"
-#include "Screen.hpp"
 #include "Camera.hpp"
-#include "math.h"
+
+#include "Cylinder.hpp"
 #include "GroupLights.hpp"
-#include "PrimitiveGroup.hpp"
 #include "ILight.hpp"
-#include "Sphere.hpp"
+#include "Math.hpp"
 #include "Plane.hpp"
-#include "LimitedCylinder.hpp"
-#include <vector>
-#include <memory>
+#include "PrimitiveGroup.hpp"
+#include "Screen.hpp"
+#include "Sphere.hpp"
+#include "math.h"
 #include <SFML/Graphics.hpp>
+#include <memory>
+#include <string>
+#include <vector>
 
-class Scene
-{
+struct Pixel {
+  sf::Uint8 r, g, b;
+};
+
+class Scene {
 private:
-    Camera _camera;
-    PrimitiveGroup _primitives;
-    std::vector<std::unique_ptr<ILight>> _lights;
+  Camera _camera;
+  PrimitiveGroup _primitives;
+  std::vector<std::unique_ptr<ILight>> _lights;
+  std::vector<Pixel> _pixelBuffer;
 
-    void displaySFML(int width, int height);
+  void displaySFML(int width, int height, const std::vector<Pixel> &pixels);
+  std::vector<Pixel> renderPixels(int width, int height);
+  void writePPM(const std::string &filename, int width, int height,
+                const std::vector<Pixel> &pixels);
 
 public:
-    Scene();
-    ~Scene();
+  Scene();
+  ~Scene();
 
-    void setCamera(const Camera& camera);
-    void addPrimitive(std::shared_ptr<IPrimitive> primitive);
-    void addLight(std::unique_ptr<ILight> light);
+  void setCamera(const Camera &camera);
+  void addPrimitive(std::shared_ptr<IPrimitive> primitive);
+  void addLight(std::unique_ptr<ILight> light);
 
-    const Camera& getCamera() const;
-    const PrimitiveGroup& getPrimitives() const;
-    const std::vector<std::unique_ptr<ILight>>& getLights() const;
+  const Camera &getCamera() const;
+  const PrimitiveGroup &getPrimitives() const;
+  const std::vector<std::unique_ptr<ILight>> &getLights() const;
 
-    void render(bool sfml = false);
+  void render(bool sfml = false, const std::string &outputFile = "output.ppm");
 };

@@ -7,6 +7,7 @@
 
 #include "../includes/Scene.hpp"
 #include "../includes/AmbientLight.hpp"
+#include <fstream>
 #include <iostream>
 #include <thread>
 
@@ -32,17 +33,9 @@ const std::vector<std::unique_ptr<ILight>> &Scene::getLights() const {
   return _lights;
 }
 
-void Scene::render(bool sfml) {
+void Scene::render(bool sfml, const std::string &outputFile) {
   auto [width, height] = _camera.getResolution();
 
-  if (sfml) {
-    std::thread sfmlThread([&]() { displaySFML(width, height); });
-    sfmlThread.join();
-  }
-}
-
-void Scene::displaySFML(int width, int height) {
-  std::cout << "SFML mode activated" << std::endl;
   std::cout << "Rendering scene of size " << width << "x" << height
             << std::endl;
   std::cout << "Number of primitives: " << _primitives.getPrimitives().size()
@@ -58,12 +51,23 @@ void Scene::displaySFML(int width, int height) {
     _lights.push_back(std::move(defaultLight));
   }
 
-  sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
-  sf::Image image;
-  image.create(width, height, sf::Color::Black);
-  double u, v = 0;
+  _pixelBuffer = renderPixels(width, height);
+
+  writePPM(outputFile, width, height, _pixelBuffer);
+  std::cout << "Image saved to " << outputFile << std::endl;
+
+  if (sfml) {
+    std::thread sfmlThread([&]() { displaySFML(width, height, _pixelBuffer); });
+    sfmlThread.join();
+  }
+}
+
+std::vector<Pixel> Scene::renderPixels(int width, int height) {
+  std::vector<Pixel> pixels;
+  pixels.resize(width * height);
 
   const auto &primitives = _primitives.getPrimitives();
+  double u, v = 0;
 
   for (int y = 0; y < height; y++) {
     for (int x = 0; x < width; x++) {
@@ -106,10 +110,9 @@ void Scene::displaySFML(int width, int height) {
         closestColor.color = closestColor.color * objColor;
       }
 
-      sf::Color sfmlColor(static_cast<sf::Uint8>(closestColor.color.r),
-                          static_cast<sf::Uint8>(closestColor.color.g),
-                          static_cast<sf::Uint8>(closestColor.color.b));
-      image.setPixel(x, y, sfmlColor);
+      pixels[y * width + x] = {static_cast<sf::Uint8>(closestColor.color.r),
+                               static_cast<sf::Uint8>(closestColor.color.g),
+                               static_cast<sf::Uint8>(closestColor.color.b)};
     }
 
     if (y % (height / 10) == 0) {
@@ -117,7 +120,24 @@ void Scene::displaySFML(int width, int height) {
     }
   }
 
-  std::cout << "Rendering complete. Displaying window..." << std::endl;
+  std::cout << "Rendering complete." << std::endl;
+  return pixels;
+}
+
+void Scene::displaySFML(int width, int height,
+                        const std::vector<Pixel> &pixels) {
+  std::cout << "Displaying window with SFML..." << std::endl;
+
+  sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
+  sf::Image image;
+  image.create(width, height, sf::Color::Black);
+
+  for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+      const auto &pixel = pixels[y * width + x];
+      image.setPixel(x, y, sf::Color(pixel.r, pixel.g, pixel.b));
+    }
+  }
 
   sf::Texture texture;
   texture.loadFromImage(image);
@@ -136,4 +156,33 @@ void Scene::displaySFML(int width, int height) {
     window.draw(sprite);
     window.display();
   }
+}
+
+void Scene::writePPM(const std::string &filename, int width, int height,
+                     const std::vector<Pixel> &pixels) {
+  std::ofstream file(filename);
+  if (!file.is_open()) {
+    std::cerr << "Error: Could not open file " << filename << " for writing"
+              << std::endl;
+    return;
+  }
+
+  file << "P3" << std::endl;
+  file << width << " " << height << std::endl;
+  file << "255" << std::endl;
+
+  for (int y = 0; y < height; y++) {
+    for (int x = 0; x < width; x++) {
+      const auto &pixel = pixels[y * width + x];
+      file << static_cast<int>(pixel.r) << " " << static_cast<int>(pixel.g)
+           << " " << static_cast<int>(pixel.b) << " ";
+
+      if (x % 5 == 4) {
+        file << std::endl;
+      }
+    }
+    file << std::endl;
+  }
+
+  file.close();
 }

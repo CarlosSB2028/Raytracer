@@ -16,10 +16,25 @@
 #include <filesystem>
 #include <iostream>
 
+void displayHelp() {
+  std::cout << "USAGE: ./raytracer <config_file> [options]" << std::endl;
+  std::cout << "SCENE_FILE: scene configuration" << std::endl;
+  std::cout << "Options:" << std::endl;
+  std::cout << "  -sfml        Display the rendered image with SFML"
+            << std::endl;
+  std::cout << "  -o <file>    Specify output PPM file (default: output.ppm)"
+            << std::endl;
+}
+
 int main(int argc, char **argv) {
   if (argc < 2) {
-    std::cerr << "Usage: ./raytracer <config_file> [-sfml]" << std::endl;
+    displayHelp();
     return 84;
+  }
+
+  if (std::string(argv[1]) == "-help" || std::string(argv[1]) == "--help") {
+    displayHelp();
+    return 0;
   }
 
   if (!std::filesystem::exists(argv[1])) {
@@ -28,7 +43,21 @@ int main(int argc, char **argv) {
     return 84;
   }
 
-  bool sfml = argc > 2 && std::string(argv[2]) == "-sfml";
+  bool sfml = false;
+  std::string outputFile = "output.ppm";
+
+  for (int i = 2; i < argc; i++) {
+    std::string arg = argv[i];
+    if (arg == "-sfml") {
+      sfml = true;
+    } else if (arg == "-o" && i + 1 < argc) {
+      outputFile = argv[++i];
+    } else {
+      std::cerr << "Unknown argument: " << arg << std::endl;
+      displayHelp();
+      return 84;
+    }
+  }
 
   try {
     if (!std::filesystem::exists("./plugins")) {
@@ -61,7 +90,7 @@ int main(int argc, char **argv) {
     sceneBuilder.buildFromParser(parser);
     std::unique_ptr<Scene> scene = sceneBuilder.build();
 
-    scene->render(sfml);
+    scene->render(sfml, outputFile);
 
     return 0;
   } catch (const std::exception &e) {

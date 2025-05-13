@@ -18,6 +18,7 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
     Math::Vector3D axis;
     double radius;
     double height;
+    bool isLimited = false;
 
     if (setting.exists("base")) {
       const libconfig::Setting &b = setting["base"];
@@ -49,10 +50,8 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
     }
 
     if (setting.exists("height")) {
+      isLimited = true;
       height = (double)((int)setting["height"]);
-    } else {
-      throw libconfig::SettingNotFoundException(
-          (setting.getPath() + ".height").c_str());
     }
 
     std::shared_ptr<IMaterial> material;
@@ -75,8 +74,12 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
       material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
     }
 
-    return std::make_shared<LimitedCylinder>(base, axis, radius, height,
-                                             material);
+    if (isLimited) {
+      return std::make_shared<LimitedCylinder>(base, axis, radius, height,
+                                              material);
+    } else {
+      return std::make_shared<Cylinder>(base, axis, radius, material);
+    }
   } catch (const libconfig::SettingNotFoundException &e) {
     std::cerr << "Missing setting in cylinder config: " << e.getPath()
               << std::endl;

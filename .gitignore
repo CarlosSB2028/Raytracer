@@ -2,6 +2,7 @@
 README.md
 .clang-format
 *.o
+*.so
 .vscode
 raytracer
 push_script.sh

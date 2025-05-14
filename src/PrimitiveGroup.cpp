@@ -10,28 +10,30 @@
 #include <iostream>
 
 hitData PrimitiveGroup::hits(const Math::Ray &ray) const {
-    hitData closestHit;
-    closestHit.distance = -1;
+  hitData closestHit;
+  closestHit.distance = -1;
 
-    for (const auto &primitive : _primitives) {
-        hitData currentHit = primitive->hits(ray);
-        if (currentHit.distance > 0 && (closestHit.distance < 0 || currentHit.distance < closestHit.distance)) {
-            closestHit = currentHit; // Copie tous les champs (distance, intersection, normal)
-        }
+  for (const auto &primitive : _primitives) {
+    hitData currentHit = primitive->hits(ray);
+    if (currentHit.distance > 0 &&
+        (closestHit.distance < 0 ||
+         currentHit.distance < closestHit.distance)) {
+      closestHit =
+          currentHit; // Copie tous les champs (distance, intersection, normal)
     }
-    return closestHit;
+  }
+  return closestHit;
 }
 
-void PrimitiveGroup::add(std::shared_ptr<IPrimitive> primitive)
-{
-    _primitives.push_back(std::move(primitive));
+void PrimitiveGroup::add(std::shared_ptr<IPrimitive> primitive) {
+  _primitives.push_back(std::move(primitive));
 }
 
-const std::vector<std::shared_ptr<IPrimitive>>& PrimitiveGroup::getPrimitives() const
-{
-    return _primitives;
+const std::vector<std::shared_ptr<IPrimitive>> &
+PrimitiveGroup::getPrimitives() const {
+  return _primitives;
 }
 
 std::shared_ptr<IMaterial> PrimitiveGroup::getMaterial() const {
-    return nullptr;
+  return nullptr;
 }

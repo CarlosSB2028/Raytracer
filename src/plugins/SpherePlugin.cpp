@@ -7,6 +7,7 @@
 
 #include "../../includes/FlatColorMaterial.hpp"
 #include "../../includes/MirrorMaterial.hpp"
+#include "../../includes/ChessboardMaterial.hpp"
 #include "../../includes/Sphere.hpp"
 #include "../plugin/PrimitiveFactory.hpp"
 #include <iostream>
@@ -24,6 +25,9 @@ std::shared_ptr<IPrimitive> createSphere(const libconfig::Setting &setting) {
       std::string materialType = setting["material"].c_str();
       if (materialType == "mirror") {
         material = std::make_shared<MirrorMaterial>();
+      } else if (materialType == "chessboard") {
+
+
       } else {
         std::cerr << "Unknown material type: " << materialType << std::endl;
         material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));

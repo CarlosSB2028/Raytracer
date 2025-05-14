@@ -9,11 +9,12 @@
 #include "IMaterial.hpp"
 
 class FlatColorMaterial : public IMaterial {
-    
     public:
         FlatColorMaterial(Color c);
 
         Color getColor() const override;
+        MaterialType getType() const override { return FLAT_COLOR; }
+        
     private:
         Color _color;
 };

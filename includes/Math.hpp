@@ -46,6 +46,18 @@ namespace Math {
         Vector3D& operator/=(double scalar);
     };
 
+    class Point2D {
+    public:
+        double u, v;
+
+        Point2D() noexcept;
+        Point2D(double u, double v) noexcept;
+        ~Point2D() noexcept;
+
+        double distance_to(const Point2D& other) const noexcept;
+        bool operator==(const Point2D& other) const noexcept;
+    };
+
     class Point3D {
     public:
         double x, y, z;
@@ -73,13 +85,11 @@ namespace Math {
         Ray(const Point3D& origin, const Vector3D& direction) noexcept;
         ~Ray() noexcept;
 
-        // Original functions
         const Point3D& getOrigin() const noexcept;
         const Vector3D& getDirection() const noexcept;
         void setOrigin(const Point3D& origin) noexcept;
         void setDirection(const Vector3D& direction) noexcept;
 
-        // New utility function
         Point3D at(double t) const noexcept;
     };
 } // namespace Math

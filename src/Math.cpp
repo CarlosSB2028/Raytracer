@@ -94,6 +94,22 @@ namespace Math {
         return *this;
     }
 
+    Point2D::Point2D() noexcept : u(0), v(0) {}
+    Point2D::Point2D(double u, double v) noexcept : u(u), v(v) {}
+    Point2D::~Point2D() noexcept = default;
+
+    double Point2D::distance_to(const Point2D& other) const noexcept {
+        double du = u - other.u;
+        double dv = v - other.v;
+        return std::sqrt(du * du + dv * dv);
+    }
+
+    bool Point2D::operator==(const Point2D& other) const noexcept {
+        const double epsilon = std::numeric_limits<double>::epsilon();
+        return std::abs(u - other.u) < epsilon &&
+               std::abs(v - other.v) < epsilon;
+    }
+
     Point3D::Point3D() noexcept : x(0), y(0), z(0) {}
     Point3D::Point3D(double x, double y, double z) noexcept : x(x), y(y), z(z) {}
     Point3D::~Point3D() noexcept = default;
@@ -142,4 +158,5 @@ namespace Math {
     Point3D Ray::at(double t) const noexcept {
         return origin + direction * t;
     }
+
 } // namespace Math

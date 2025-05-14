@@ -83,6 +83,8 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
       Math::Point3D intersectionPoint;
       bool enlightened = false;
       Color objColor;
+      std::shared_ptr<IMaterial> material = nullptr;
+      Math::Vector3D normal;
 
       for (const auto &prim : primitives) {
         hitData hitResult = prim->hits(r);
@@ -90,7 +92,22 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
             (closestDistance == -1 || hitResult.distance < closestDistance)) {
           closestDistance = hitResult.distance;
           intersectionPoint = hitResult.intersection;
-          objColor = prim->getMaterial()->getColor();
+          normal = hitResult.normal;
+          material = prim->getMaterial();
+          if (material->getType() == IMaterial::FLAT_COLOR) {
+            objColor = material->getColor();
+          } else if (material->getType() == IMaterial::MIRROR) {
+            // Base mirror color
+            objColor = material->getColor();
+
+            // Calculate reflection color with max recursion depth of 5
+            Color reflectionColor = material->computeReflection(
+                r, normal, intersectionPoint, 
+                primitives, _lights, 5);
+            // Apply reflectivity factor to blend base and reflection colors
+            float reflectivity = material->getReflectivity();
+            objColor = objColor * (1.0f - reflectivity) + reflectionColor;
+          }
         }
       }
 

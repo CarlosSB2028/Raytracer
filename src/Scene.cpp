@@ -94,7 +94,35 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
             (closestHit.distance < 0 ||
              hitResult.distance < closestHit.distance)) {
           closestHit = hitResult;
-          objColor = prim->getMaterial()->getColor();
+          material = prim->getMaterial();
+          if (material->getType() == IMaterial::FLAT_COLOR) {
+            objColor = material->getColor();
+          } else if (material->getType() == IMaterial::MIRROR) {
+            objColor = material->getColor();
+            Color reflectionColor = material->computeReflection(
+                r, closestHit.normal, closestHit.intersection,
+                primitives, _lights, 5);
+            float reflectivity = material->getReflectivity();
+            objColor = objColor * (1.0f - reflectivity) + reflectionColor;
+          } else if (material->getType() == IMaterial::TRANSPARENT) {
+            objColor = material->getColor();
+            Color transparentColor = material->computeRefraction(
+                r, closestHit.normal, closestHit.intersection,
+                primitives, _lights, 5);
+            float transparency = material->getTransparency();
+            objColor = objColor * (1.0f - transparency) + transparentColor;
+          } else if (material->getType() == IMaterial::REFRACTIVE) {
+            objColor = material->getColor();
+            Color refractiveColor = material->computeRefraction(
+                r, closestHit.normal, closestHit.intersection,
+                primitives, _lights, 5);
+            float transparency = material->getTransparency();
+            objColor = objColor * (1.0f - transparency) + refractiveColor;
+          } else if (material->getType() == IMaterial::CHESSBOARD) {
+            objColor = material->getColorAt(closestHit.intersection);
+          } else {
+            objColor = material->getColor();
+          }
         }
       }
 

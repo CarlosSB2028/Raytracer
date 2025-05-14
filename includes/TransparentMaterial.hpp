@@ -8,6 +8,7 @@
 #ifndef TRANSPARENTMATERIAL_HPP_
     #define TRANSPARENTMATERIAL_HPP_
     #include "IMaterial.hpp"
+    #include <algorithm> // Make sure std::clamp is included
 
 class TransparentMaterial : public IMaterial {
     public:
@@ -15,7 +16,7 @@ class TransparentMaterial : public IMaterial {
         ~TransparentMaterial() = default;
         
         Color getColor() const override;
-        MaterialType getType() const override { return REFRACTIVE; } // Reuse existing type for now
+        MaterialType getType() const override { return TRANSPARENT; } // Changed from REFRACTIVE to TRANSPARENT
         
         float getTransparency() const override { return _transparency; }
         

@@ -25,7 +25,7 @@ class IMaterial {
             FLAT_COLOR,
             MIRROR,
             REFRACTIVE,
-            TRANSPARENT, // Added new material type
+            TRANSPARENT,
             TEXTURE_FILE,
             PERLIN_NOISE,
             CHESSBOARD

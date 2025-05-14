@@ -27,6 +27,7 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/Plane.cpp \
 		   $(SRC_DIR)/Cylinder.cpp \
 		   $(SRC_DIR)/LimitedCylinder.cpp \
+		   $(SRC_DIR)/Cone.cpp \
 		   $(SRC_DIR)/PrimitiveGroup.cpp \
 		   $(SRC_DIR)/Matrix4x4.cpp \
 		   $(SRC_DIR)/FlatColorMaterial.cpp \
@@ -45,6 +46,7 @@ RAY_OBJS = $(RAY_SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 PLUGIN_SRCS = $(SRC_DIR)/plugins/SpherePlugin.cpp \
 			  $(SRC_DIR)/plugins/PlanePlugin.cpp \
 			  $(SRC_DIR)/plugins/CylinderPlugin.cpp \
+			  $(SRC_DIR)/plugins/ConePlugin.cpp \
 			  $(SRC_DIR)/plugins/AmbientLightPlugin.cpp \
 			  $(SRC_DIR)/plugins/DirectionalLightPlugin.cpp \
 			  $(SRC_DIR)/plugins/PointLightPlugin.cpp
@@ -52,6 +54,7 @@ PLUGIN_SRCS = $(SRC_DIR)/plugins/SpherePlugin.cpp \
 PLUGIN_TARGETS = $(PLUGIN_DIR)/raytracer_sphere.so \
 				 $(PLUGIN_DIR)/raytracer_plane.so \
 				 $(PLUGIN_DIR)/raytracer_cylinder.so \
+				 $(PLUGIN_DIR)/raytracer_cone.so \
 				 $(PLUGIN_DIR)/raytracer_ambient_light.so \
 				 $(PLUGIN_DIR)/raytracer_directional_light.so \
 				 $(PLUGIN_DIR)/raytracer_point_light.so
@@ -83,6 +86,10 @@ $(PLUGIN_DIR)/raytracer_plane.so: $(SRC_DIR)/plugins/PlanePlugin.cpp
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_cylinder.so: $(SRC_DIR)/plugins/CylinderPlugin.cpp
+	@mkdir -p $(PLUGIN_DIR)
+	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
+
+$(PLUGIN_DIR)/raytracer_cone.so: $(SRC_DIR)/plugins/ConePlugin.cpp
 	@mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 

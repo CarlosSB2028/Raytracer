@@ -49,7 +49,7 @@ hitData Cone::hits(const Math::Ray& ray) const noexcept {
         Math::Point3D intersection = ray.at(t);
         Math::Vector3D from_apex = intersection - m_apex;
 
-        // Vérifier que l'intersection est dans la bonne direction et dans la hauteur
+        // Vérifier que l'intersection est dans la hauteur
         double height_projection = from_apex.dot(m_axis);
         if (height_projection < 0 && -height_projection <= m_height) {
             result.distance = t;
@@ -58,6 +58,26 @@ hitData Cone::hits(const Math::Ray& ray) const noexcept {
             result.normal = normal;
         }
     }
+
+    // // Intersection avec la base
+    // if (m_height < std::numeric_limits<double>::infinity()) {
+    //     Math::Point3D base_center = m_apex + (m_axis * (-1.0 * m_height));
+    //     double denom = ray_dir.dot(m_axis);
+    //     if (std::abs(denom) > 1e-6) {
+    //         double t_base = ((base_center - ray.getOrigin()).dot(m_axis)) / denom;
+    //         if (t_base > 0) {
+    //             Math::Point3D p_base = ray.at(t_base);
+    //             double radius = m_height * std::tan(m_angle);
+    //             if ((p_base - base_center).length_squared() <= radius * radius) {
+    //                 if (result.distance < 0 || t_base < result.distance) {
+    //                     result.distance = t_base;
+    //                     result.intersection = p_base;
+    //                     result.normal = Math::Vector3D(-m_axis.x, -m_axis.y, -m_axis.z);
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
 
     return result;
 }

@@ -18,6 +18,7 @@
 #include "Plane.hpp"
 #include "Cylinder.hpp"
 #include "LimitedCylinder.hpp"
+#include "Cone.hpp"
 #include "Color.hpp"
 #include "AmbientLight.hpp"
 #include "DirectionalLight.hpp"
@@ -43,6 +44,7 @@ private:
     void parsePlanes(const libconfig::Setting& planeList);
     void parseCylinders(const libconfig::Setting& cylList);
     void parseLimitedCylinders(const libconfig::Setting& cylList);
+    void parseCones(const libconfig::Setting& coneList);
     void parseLights(const libconfig::Setting& light);
     void parseAmbientLight(const libconfig::Setting& ambient);
     void parseDirectionalLights(const libconfig::Setting& directionalList);

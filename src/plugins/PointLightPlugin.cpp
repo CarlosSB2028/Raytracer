@@ -45,7 +45,7 @@ std::unique_ptr<ILight> createPointLight(const libconfig::Setting &setting) {
     }
 
     if (setting.exists("reach")) {
-      double reach = setting["reach"];
+      int reach = setting["reach"];
       light->setReach(static_cast<float>(reach));
     } else {
       light->setReach(500.0f);

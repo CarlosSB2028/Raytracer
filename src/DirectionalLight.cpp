@@ -92,8 +92,8 @@ float DirectionalLight::getShininess() const
     return _shininess;
 }
 
-Lighting DirectionalLight::applyLight(const Math::Point3D& point, const Math::Vector3D& normal, const Math::Point3D& viewPos,
-    Lighting baseColor, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
+Lighting DirectionalLight::applyPhongLighting(const Math::Point3D& point, const Math::Vector3D& normal,
+    const Math::Point3D& viewPos, Lighting& baseColor, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
 {
     Math::Vector3D lightDir = _direction.normalized();
     lightDir = -lightDir;
@@ -143,6 +143,33 @@ Lighting DirectionalLight::applyLight(const Math::Point3D& point, const Math::Ve
         result.color.g = std::min(std::max(baseColor.color.g, _color.g) + std::min(baseColor.color.g * baseColor.intensity, _color.g * _intensity), 255.0f);
         result.color.b = std::min(std::max(baseColor.color.b, _color.b) + std::min(baseColor.color.b * baseColor.intensity, _color.b * _intensity), 255.0f);
     }
+    return result;
+}
+
+Lighting DirectionalLight::applyLight(const Math::Point3D& point, const Math::Vector3D& normal, const Math::Point3D& viewPos,
+    Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
+{
+    if (_shininess == 0.0f && _specularCoeff == 0.0f && _diffuseCoeff == 0.0f) {
+        return applyPhongLighting(point, normal, viewPos, color, primitives);
+    }
+    Math::Vector3D lightDir = Math::Vector3D(-_direction.x, -_direction.y, -_direction.z).normalized();
+    const double bias = 0.001;
+    Math::Point3D shadowRayOrigin = point + lightDir * bias;
+    Math::Ray shadowRay(shadowRayOrigin, lightDir);
+
+    hitData closestHit;
+    for (const auto& primitive : primitives) {
+        closestHit = primitive->hits(shadowRay);
+        if (closestHit.distance > 0.1) {
+            return color;
+        }
+    }
+    Lighting result;
+
+    result.color.r = std::min(std::max(color.color.r, _color.r) + std::min(color.color.r * color.intensity, _color.r * _intensity), 255.0f);
+    result.color.g = std::min(std::max(color.color.g, _color.g) + std::min(color.color.g * color.intensity, _color.g * _intensity), 255.0f);
+    result.color.b = std::min(std::max(color.color.b, _color.b) + std::min(color.color.b * color.intensity, _color.b * _intensity), 255.0f);
+    result.intensity = std::max(color.intensity, _intensity);
     return result;
 }
 

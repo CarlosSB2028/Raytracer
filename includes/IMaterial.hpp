@@ -35,7 +35,7 @@ class IMaterial {
         virtual Color getColor() const = 0;
         
         // Get color at a specific point (for textures)
-        virtual Color getColorAt(const Math::Point3D& point) const {
+        virtual Color getColorAt([[maybe_unused]] const Math::Point3D& point) const {
             return getColor(); // Default implementation returns solid color
         }
         
@@ -58,23 +58,23 @@ class IMaterial {
         
         // Calculate reflection color - only implemented by reflective materials
         virtual Color computeReflection(
-            const Math::Ray& ray,
-            const Math::Vector3D& normal,
-            const Math::Point3D& hitPoint,
-            const std::vector<std::shared_ptr<IPrimitive>>& primitives,
-            const std::vector<std::unique_ptr<ILight>>& lights,
-            int depth) const {
+            [[maybe_unused]] const Math::Ray& ray,
+            [[maybe_unused]] const Math::Vector3D& normal,
+            [[maybe_unused]] const Math::Point3D& hitPoint,
+            [[maybe_unused]] const std::vector<std::shared_ptr<IPrimitive>>& primitives,
+            [[maybe_unused]] const std::vector<std::unique_ptr<ILight>>& lights,
+            [[maybe_unused]] int depth) const {
             return Color(0, 0, 0); // Default: no reflection
         }
         
         // Calculate refraction color - only implemented by refractive materials
         virtual Color computeRefraction(
-            const Math::Ray& ray,
-            const Math::Vector3D& normal,
-            const Math::Point3D& hitPoint,
-            const std::vector<std::shared_ptr<IPrimitive>>& primitives,
-            const std::vector<std::unique_ptr<ILight>>& lights,
-            int depth) const {
+            [[maybe_unused]] const Math::Ray& ray,
+            [[maybe_unused]] const Math::Vector3D& normal,
+            [[maybe_unused]] const Math::Point3D& hitPoint,
+            [[maybe_unused]] const std::vector<std::shared_ptr<IPrimitive>>& primitives,
+            [[maybe_unused]] const std::vector<std::unique_ptr<ILight>>& lights,
+            [[maybe_unused]] int depth) const {
             return Color(0, 0, 0); // Default: no refraction
         }
         

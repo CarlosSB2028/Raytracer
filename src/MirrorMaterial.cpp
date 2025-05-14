@@ -61,8 +61,15 @@ Color MirrorMaterial::computeReflection(
         lighting.color = Color(255, 255, 255);
         lighting.intensity = 0.0f;
         
+        // Use reflectedRay.getOrigin() as the viewPos for lighting calculation
         for (const auto& light : lights) {
-            lighting = light->applyLight(intersectionPoint, lighting, primitives);
+            lighting = light->applyLight(
+                intersectionPoint,     // point
+                intersectionNormal,    // normal
+                reflectedRay.getOrigin(), // viewPos
+                lighting,              // current lighting
+                primitives             // scene primitives
+            );
         }
         
         Color reflectedColor = lighting.color * lighting.intensity * baseColor;

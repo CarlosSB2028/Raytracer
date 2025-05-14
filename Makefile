@@ -15,6 +15,7 @@ SRC_DIR = src
 BUILD_DIR = build
 PLUGIN_DIR = plugins
 FACTORY_DIR = plugin
+EXCEPTIONS_DIR = Exceptions
 PLUGIN_BUILD_DIR = $(BUILD_DIR)/plugins
 
 RAY_SRCS = $(SRC_DIR)/main.cpp \
@@ -39,7 +40,8 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/SceneBuilder.cpp \
 		   $(SRC_DIR)/$(FACTORY_DIR)/PluginManager.cpp \
 		   $(SRC_DIR)/$(FACTORY_DIR)/PrimitiveFactory.cpp \
-		   $(SRC_DIR)/$(FACTORY_DIR)/LightFactory.cpp
+		   $(SRC_DIR)/$(FACTORY_DIR)/LightFactory.cpp \
+		   $(SRC_DIR)/$(EXCEPTIONS_DIR)/RayTracerException.cpp \
 
 RAY_OBJS = $(RAY_SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 

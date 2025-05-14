@@ -35,6 +35,9 @@ public:
     std::unique_ptr<ILight> clone() const override;
 
 private:
+    Lighting applyPhongLighting(const Math::Point3D& point, const Math::Vector3D& normal,
+        const Math::Point3D& viewPos, Lighting& baseColor, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const;
+
     float _intensity;
     Color _color;
     Math::Vector3D _direction;

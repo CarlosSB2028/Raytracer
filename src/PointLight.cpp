@@ -14,9 +14,6 @@ static Lighting enhanceColor(const Lighting& light, const Lighting& baseColor)
     result.r = std::min(255.0f, light.color.r + baseColor.color.r * baseColor.intensity);
     result.g = std::min(255.0f, light.color.g + baseColor.color.g * baseColor.intensity);
     result.b = std::min(255.0f, light.color.b + baseColor.color.b * baseColor.intensity);
-    // result.r = std::max(result.r * 1.0f, baseColor.color.r * baseColor.intensity);
-    // result.g = std::max(result.g * 1.0f, baseColor.color.g * baseColor.intensity);
-    // result.b = std::max(result.b * 1.0f, baseColor.color.b * baseColor.intensity);
     Lighting baseColorEnhanced;
     baseColorEnhanced.color = result;
     baseColorEnhanced.intensity = light.intensity;
@@ -104,8 +101,8 @@ float PointLight::getReach(void) const
     return _reach;
 }
 
-Lighting PointLight::applyLight(const Math::Point3D& point, const Math::Vector3D& normal,
-    const Math::Point3D& viewPos, Lighting baseColor, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
+Lighting PointLight::applyPhongLighting(const Math::Point3D& point, const Math::Vector3D& normal,
+    const Math::Point3D& viewPos, Lighting& baseColor, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
 {
     if (point == _position) {
         return baseColor; // No light if the point is the same as the light position
@@ -165,6 +162,47 @@ Lighting PointLight::applyLight(const Math::Point3D& point, const Math::Vector3D
         result.color.g = std::min(std::max(baseColor.color.g, _color.g) + std::min(baseColor.color.g * baseColor.intensity, _color.g * intensityAfterTravel), 255.0f);
         result.color.b = std::min(std::max(baseColor.color.b, _color.b) + std::min(baseColor.color.b * baseColor.intensity, _color.b * intensityAfterTravel), 255.0f);
     }
+    return result;
+}
+
+Lighting PointLight::applyLight(const Math::Point3D& point, const Math::Vector3D& normal,
+    const Math::Point3D& viewPos, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
+{
+    if (_shininess == 0.0f && _specularCoeff == 0.0f && _diffuseCoeff == 0.0f) {
+        return applyPhongLighting(point, normal, viewPos, color, primitives);
+    }
+
+    if (point == _position) {
+        return color; // No light if the point is the same as the light position
+    }
+    Math::Vector3D lightDir = Math::Vector3D(_position.x - point.x, _position.y - point.y, _position.z - point.z).normalized();
+    const double bias = 0.001; // Small offset to prevent self-intersection
+    Math::Point3D shadowRayOrigin = point + lightDir * bias;
+    Math::Ray shadowRay(shadowRayOrigin, lightDir);
+
+    for (const auto& primitive : primitives) {
+        hitData closestHit = primitive->hits(shadowRay);
+        if (closestHit.distance > 0.1) {
+            return color; // Return the original color if the light is blocked
+        }
+    }
+
+    float intensityAfterTravel = _intensity;
+    float distance = std::sqrt(std::pow(_position.x - point.x, 2) +
+                               std::pow(_position.y - point.y, 2) +
+                               std::pow(_position.z - point.z, 2));
+    intensityAfterTravel = std::min(intensityAfterTravel * (1.0f - distance / _reach), _intensity);
+    if (intensityAfterTravel < 0.0f)
+        intensityAfterTravel = 0.0f;
+
+    Lighting result;
+    result.color.r = std::min(std::max(color.color.r, _color.r) + std::min(color.color.r * color.color.r * 1.0f, _color.r * intensityAfterTravel), 255.0f);
+    result.color.g = std::min(std::max(color.color.g, _color.g) + std::min(color.color.g * color.color.g * 1.0f, _color.g * intensityAfterTravel), 255.0f);
+    result.color.b = std::min(std::max(color.color.b, _color.b) + std::min(color.color.b * color.color.b * 1.0f, _color.b * intensityAfterTravel), 255.0f);
+    result.intensity = std::max(color.intensity, intensityAfterTravel) + std::min(color.intensity / 2, intensityAfterTravel / 2);
+    if (result.intensity > 1.0f)
+        result.intensity = 1.0f;
+
     return result;
 }
 

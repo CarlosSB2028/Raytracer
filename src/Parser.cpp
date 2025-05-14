@@ -286,6 +286,9 @@ void Parser::parseDirectionalLights(const libconfig::Setting &directionalList) {
     directionalLight->setIntensity(intensity);
     directionalLight->setDirection(x, y, z);
 
+    directionalLight->setDiffuseCoeff(0.0f);
+    directionalLight->setSpecularCoeff(0.0f);
+    directionalLight->setShininess(0.0f);
     if (directional.exists("diffuseCoeff")) {
       float diffuse = directional["diffuseCoeff"];
       directionalLight->setDiffuseCoeff(diffuse);
@@ -328,6 +331,9 @@ void Parser::parsePointLights(const libconfig::Setting &pointList) {
     pointLight->setPosition(x, y, z);
     pointLight->setReach(reach);
 
+    pointLight->setDiffuseCoeff(0.0f);
+    pointLight->setSpecularCoeff(0.0f);
+    pointLight->setShininess(0.0f);
     if (point.exists("diffuseCoeff")) {
       float diffuse = point["diffuseCoeff"];
       pointLight->setDiffuseCoeff(diffuse);

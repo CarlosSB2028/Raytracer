@@ -51,20 +51,34 @@ void Scene::render(bool sfml, const std::string &outputFile) {
     _lights.push_back(std::move(defaultLight));
   }
 
-  _pixelBuffer = renderPixels(width, height);
-
-  writePPM(outputFile, width, height, _pixelBuffer);
-  std::cout << "Image saved to " << outputFile << std::endl;
-
+  std::thread previewThread;
+  std::thread renderThread;
   if (sfml) {
-    std::thread sfmlThread([&]() { displaySFML(width, height, _pixelBuffer); });
-    sfmlThread.join();
+    previewThread = std::thread([&]() {
+      renderPixels(256, 144, "Preview", sfml, false);
+    });
+
+    previewThread.join();
+    renderThread = std::thread([&]() {
+      renderPixels(width, height, "Ray Tracer", sfml, true);
+    });
+    renderThread.join();
   }
 }
 
-std::vector<Pixel> Scene::renderPixels(int width, int height) {
-  std::vector<Pixel> pixels;
-  pixels.resize(width * height);
+std::vector<Pixel> Scene::renderPixels(int width, int height, const std::string &windowName, bool sfml, bool ppm)
+{
+  std::vector<Pixel> pixels(width * height);
+  sf::Image image;
+  image.create(width, height, sf::Color(0, 0, 0));
+  std::thread displayThread;
+  bool done = false;
+
+  if (sfml) {
+    displayThread = std::thread([&]() {
+      displaySFML(width, height, std::ref(image), windowName, std::ref(done));
+    });
+  }
 
   const auto &primitives = _primitives.getPrimitives();
   double u, v = 0;
@@ -131,10 +145,13 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
             std::min(255, std::max(static_cast<int>(closestColor.color.b),
                                    static_cast<int>(ambientLight.color.b)));
       }
-
-      pixels[y * width + x] = {static_cast<sf::Uint8>(closestColor.color.r),
+      image.setPixel(x, y,
+                     sf::Color(static_cast<sf::Uint8>(closestColor.color.r),
                                static_cast<sf::Uint8>(closestColor.color.g),
-                               static_cast<sf::Uint8>(closestColor.color.b)};
+                               static_cast<sf::Uint8>(closestColor.color.b)));
+      pixels[y * width + x] = {static_cast<sf::Uint8>(closestColor.color.r),
+                                static_cast<sf::Uint8>(closestColor.color.g),
+                                static_cast<sf::Uint8>(closestColor.color.b)};
     }
 
     if (height >= 10 && y % (height / 10) == 0) {
@@ -142,30 +159,30 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
     }
   }
 
+  done = true;
   std::cout << "Rendering complete." << std::endl;
+  if (ppm) {
+    writePPM("output.ppm", width, height, pixels);
+  }
+  if (sfml) {
+    displayThread.join();
+  }
   return pixels;
 }
 
 void Scene::displaySFML(int width, int height,
-                        const std::vector<Pixel> &pixels) {
+  const sf::Image &image, const std::string &windowName, bool &done) {
   std::cout << "Displaying window with SFML..." << std::endl;
-
-  sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
-  sf::Image image;
-  image.create(width, height, sf::Color::Black);
-
-  for (int y = 0; y < height; y++) {
-    for (int x = 0; x < width; x++) {
-      const auto &pixel = pixels[y * width + x];
-      image.setPixel(x, y, sf::Color(pixel.r, pixel.g, pixel.b));
-    }
-  }
-
-  sf::Texture texture;
-  texture.loadFromImage(image);
-  sf::Sprite sprite(texture);
+  sf::RenderWindow window(sf::VideoMode(width, height), windowName);
+  sf::Image img = image;
+  bool myDone = false;
 
   while (window.isOpen()) {
+    if (myDone == false) {
+      myDone = done;
+      if (!done)
+        img = image;
+    }
     sf::Event event;
     while (window.pollEvent(event)) {
       if (event.type == sf::Event::Closed ||
@@ -174,6 +191,9 @@ void Scene::displaySFML(int width, int height,
         window.close();
       }
     }
+    sf::Texture texture;
+    texture.loadFromImage(img);
+    sf::Sprite sprite(texture);
     window.clear();
     window.draw(sprite);
     window.display();

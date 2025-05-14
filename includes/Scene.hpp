@@ -35,8 +35,9 @@ private:
   std::vector<std::unique_ptr<ILight>> _lights;
   std::vector<Pixel> _pixelBuffer;
 
-  void displaySFML(int width, int height, const std::vector<Pixel> &pixels);
-  std::vector<Pixel> renderPixels(int width, int height);
+  void displaySFML(int width, int height, const sf::Image &image,
+                   const std::string &windowName, bool &done);
+  std::vector<Pixel> renderPixels(int width, int height, const std::string &windowName, bool sfml, bool ppm = true);
   void writePPM(const std::string &filename, int width, int height,
                 const std::vector<Pixel> &pixels);
 

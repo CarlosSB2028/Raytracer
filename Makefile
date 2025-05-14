@@ -13,31 +13,37 @@ SHARED_CXXFLAGS = $(CXXFLAGS) -fPIC -shared
 NAME = raytracer
 SRC_DIR = src
 BUILD_DIR = build
+BASE_DIR = base
 PLUGIN_DIR = plugins
-FACTORY_DIR = plugin
+FACTORY_DIR = factories
 EXCEPTIONS_DIR = Exceptions
+LIGHTS_DIR = lights
+PRIMITIVES_DIR = primitives
+MATERIALS_DIR = materials
+MATH_DIR = math
+SCENE_DIR = scene
 PLUGIN_BUILD_DIR = $(BUILD_DIR)/plugins
 
 RAY_SRCS = $(SRC_DIR)/main.cpp \
-	       $(SRC_DIR)/Parser.cpp \
-	       $(SRC_DIR)/Camera.cpp \
-		   $(SRC_DIR)/Math.cpp \
-		   $(SRC_DIR)/Libdl.cpp \
-		   $(SRC_DIR)/Screen.cpp \
-		   $(SRC_DIR)/Sphere.cpp \
-		   $(SRC_DIR)/Plane.cpp \
-		   $(SRC_DIR)/Cylinder.cpp \
-		   $(SRC_DIR)/LimitedCylinder.cpp \
-		   $(SRC_DIR)/Cone.cpp \
-		   $(SRC_DIR)/PrimitiveGroup.cpp \
-		   $(SRC_DIR)/Matrix4x4.cpp \
-		   $(SRC_DIR)/FlatColorMaterial.cpp \
-		   $(SRC_DIR)/MirrorMaterial.cpp \
-		   $(SRC_DIR)/AmbientLight.cpp \
-		   $(SRC_DIR)/PointLight.cpp \
-		   $(SRC_DIR)/DirectionalLight.cpp \
-		   $(SRC_DIR)/Scene.cpp \
-		   $(SRC_DIR)/SceneBuilder.cpp \
+	       $(SRC_DIR)/$(BASE_DIR)/Parser.cpp \
+	       $(SRC_DIR)/$(BASE_DIR)/Camera.cpp \
+		   $(SRC_DIR)/$(MATH_DIR)/Math.cpp \
+		   $(SRC_DIR)/$(BASE_DIR)/Libdl.cpp \
+		   $(SRC_DIR)/$(BASE_DIR)/Screen.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/Sphere.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/Plane.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/Cylinder.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/LimitedCylinder.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/Cone.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/PrimitiveGroup.cpp \
+		   $(SRC_DIR)/$(MATH_DIR)/Matrix4x4.cpp \
+		   $(SRC_DIR)/$(BASE_DIR)/FlatColorMaterial.cpp \
+		   $(SRC_DIR)/$(MATERIALS_DIR)/MirrorMaterial.cpp \
+		   $(SRC_DIR)/$(LIGHTS_DIR)/AmbientLight.cpp \
+		   $(SRC_DIR)/$(LIGHTS_DIR)/PointLight.cpp \
+		   $(SRC_DIR)/$(LIGHTS_DIR)/DirectionalLight.cpp \
+		   $(SRC_DIR)/$(SCENE_DIR)/Scene.cpp \
+		   $(SRC_DIR)/$(SCENE_DIR)/SceneBuilder.cpp \
 		   $(SRC_DIR)/$(FACTORY_DIR)/PluginManager.cpp \
 		   $(SRC_DIR)/$(FACTORY_DIR)/PrimitiveFactory.cpp \
 		   $(SRC_DIR)/$(FACTORY_DIR)/LightFactory.cpp \
@@ -45,13 +51,13 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 
 RAY_OBJS = $(RAY_SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 
-PLUGIN_SRCS = $(SRC_DIR)/plugins/SpherePlugin.cpp \
-			  $(SRC_DIR)/plugins/PlanePlugin.cpp \
-			  $(SRC_DIR)/plugins/CylinderPlugin.cpp \
-			  $(SRC_DIR)/plugins/ConePlugin.cpp \
-			  $(SRC_DIR)/plugins/AmbientLightPlugin.cpp \
-			  $(SRC_DIR)/plugins/DirectionalLightPlugin.cpp \
-			  $(SRC_DIR)/plugins/PointLightPlugin.cpp
+PLUGIN_SRCS = $(SRC_DIR)/$(PLUGIN_DIR)/SpherePlugin.cpp \
+			  $(SRC_DIR)/$(PLUGIN_DIR)/PlanePlugin.cpp \
+			  $(SRC_DIR)/$(PLUGIN_DIR)/CylinderPlugin.cpp \
+			  $(SRC_DIR)/$(PLUGIN_DIR)/ConePlugin.cpp \
+			  $(SRC_DIR)/$(PLUGIN_DIR)/AmbientLightPlugin.cpp \
+			  $(SRC_DIR)/$(PLUGIN_DIR)/DirectionalLightPlugin.cpp \
+			  $(SRC_DIR)/$(PLUGIN_DIR)/PointLightPlugin.cpp
 
 PLUGIN_TARGETS = $(PLUGIN_DIR)/raytracer_sphere.so \
 				 $(PLUGIN_DIR)/raytracer_plane.so \
@@ -68,43 +74,43 @@ core: $(NAME)
 plugins: $(PLUGIN_TARGETS)
 
 $(NAME): $(RAY_OBJS)
-	@mkdir -p $(dir $@)
+	mkdir -p $(dir $@)
 	- $(CXX) $(CXXFLAGS) $(RAY_OBJS) -o $(NAME) $(LDFLAGS)
 
 $(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp
-	@mkdir -p $(dir $@)
+	mkdir -p $(dir $@)
 	- $(CXX) $(CXXFLAGS) $(INCLUDE) -c $< -o $@
 
 $(PLUGIN_BUILD_DIR)/%.o: $(SRC_DIR)/plugins/%.cpp
-	@mkdir -p $(dir $@)
+	mkdir -p $(dir $@)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) -c $< -o $@
 
 $(PLUGIN_DIR)/raytracer_sphere.so: $(SRC_DIR)/plugins/SpherePlugin.cpp
-	@mkdir -p $(PLUGIN_DIR)
+	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_plane.so: $(SRC_DIR)/plugins/PlanePlugin.cpp
-	@mkdir -p $(PLUGIN_DIR)
+	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_cylinder.so: $(SRC_DIR)/plugins/CylinderPlugin.cpp
-	@mkdir -p $(PLUGIN_DIR)
+	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_cone.so: $(SRC_DIR)/plugins/ConePlugin.cpp
-	@mkdir -p $(PLUGIN_DIR)
+	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_ambient_light.so: $(SRC_DIR)/plugins/AmbientLightPlugin.cpp
-	@mkdir -p $(PLUGIN_DIR)
+	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_directional_light.so: $(SRC_DIR)/plugins/DirectionalLightPlugin.cpp
-	@mkdir -p $(PLUGIN_DIR)
+	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_point_light.so: $(SRC_DIR)/plugins/PointLightPlugin.cpp
-	@mkdir -p $(PLUGIN_DIR)
+	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 clean:

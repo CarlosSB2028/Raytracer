@@ -8,14 +8,14 @@
 #include <SFML/Graphics.hpp>
 #include <filesystem>
 #include <iostream>
-#include "../includes/Camera.hpp"
-#include "../includes/Parser.hpp"
-#include "../includes/Scene.hpp"
-#include "../includes/SceneBuilder.hpp"
 #include "./Exceptions/RayTracerException.hpp"
-#include "./plugin/LightFactory.hpp"
-#include "./plugin/PluginManager.hpp"
-#include "./plugin/PrimitiveFactory.hpp"
+#include "./base/Camera.hpp"
+#include "./base/Parser.hpp"
+#include "./factories/LightFactory.hpp"
+#include "./factories/PluginManager.hpp"
+#include "./factories/PrimitiveFactory.hpp"
+#include "./scene/Scene.hpp"
+#include "./scene/SceneBuilder.hpp"
 
 void displayHelp() {
     std::cout << "USAGE: ./raytracer <config_file> [options]" << std::endl;

@@ -6,11 +6,11 @@
 */
 
 #include <iostream>
-#include "../../includes/Cone.hpp"
-#include "../../includes/FlatColorMaterial.hpp"
-#include "../../includes/MirrorMaterial.hpp"
 #include "../Exceptions/RayTracerException.hpp"
-#include "../plugin/PrimitiveFactory.hpp"
+#include "../base/FlatColorMaterial.hpp"
+#include "../factories/PrimitiveFactory.hpp"
+#include "../materials/MirrorMaterial.hpp"
+#include "../primitives/Cone.hpp"
 
 std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
     try {

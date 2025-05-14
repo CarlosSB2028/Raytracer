@@ -6,12 +6,12 @@
 */
 
 #include <iostream>
-#include "../../includes/Cylinder.hpp"
-#include "../../includes/FlatColorMaterial.hpp"
-#include "../../includes/LimitedCylinder.hpp"
-#include "../../includes/MirrorMaterial.hpp"
 #include "../Exceptions/RayTracerException.hpp"
-#include "../plugin/PrimitiveFactory.hpp"
+#include "../base/FlatColorMaterial.hpp"
+#include "../factories/PrimitiveFactory.hpp"
+#include "../materials/MirrorMaterial.hpp"
+#include "../primitives/Cylinder.hpp"
+#include "../primitives/LimitedCylinder.hpp"
 
 std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
     try {

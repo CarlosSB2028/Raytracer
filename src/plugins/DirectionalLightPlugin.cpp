@@ -6,9 +6,9 @@
 */
 
 #include <iostream>
-#include "../../includes/DirectionalLight.hpp"
 #include "../Exceptions/RayTracerException.hpp"
-#include "../plugin/LightFactory.hpp"
+#include "../factories/LightFactory.hpp"
+#include "../lights/DirectionalLight.hpp"
 
 std::unique_ptr<ILight> createDirectionalLight(
     const libconfig::Setting &setting) {

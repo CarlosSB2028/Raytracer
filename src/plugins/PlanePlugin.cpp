@@ -7,11 +7,11 @@
 
 #include <iostream>
 #include <libconfig.h++>
-#include "../../includes/FlatColorMaterial.hpp"
-#include "../../includes/MirrorMaterial.hpp"
-#include "../../includes/Plane.hpp"
 #include "../Exceptions/RayTracerException.hpp"
-#include "../plugin/PrimitiveFactory.hpp"
+#include "../base/FlatColorMaterial.hpp"
+#include "../factories/PrimitiveFactory.hpp"
+#include "../materials/MirrorMaterial.hpp"
+#include "../primitives/Plane.hpp"
 
 std::shared_ptr<IPrimitive> createPlane(const libconfig::Setting &setting) {
     try {

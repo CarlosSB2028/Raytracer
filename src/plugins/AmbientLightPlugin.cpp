@@ -1,7 +1,14 @@
+/*
+** EPITECH PROJECT, 2025
+** AmbientLightPlugin.cpp
+** File description:
+** _
+*/
+
 #include <iostream>
-#include "../../includes/AmbientLight.hpp"
 #include "../Exceptions/RayTracerException.hpp"
-#include "../plugin/LightFactory.hpp"
+#include "../factories/LightFactory.hpp"
+#include "../lights/AmbientLight.hpp"
 
 std::unique_ptr<ILight> createAmbientLight(const libconfig::Setting &setting) {
     try {

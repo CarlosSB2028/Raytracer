@@ -7,9 +7,9 @@
 
 #include <iostream>
 #include <string>
-#include "../../includes/PointLight.hpp"
 #include "../Exceptions/RayTracerException.hpp"
-#include "../plugin/LightFactory.hpp"
+#include "../factories/LightFactory.hpp"
+#include "../lights/PointLight.hpp"
 
 std::unique_ptr<ILight> createPointLight(const libconfig::Setting &setting) {
     try {

@@ -16,10 +16,12 @@ AmbientLight::AmbientLight()
     _lighting.color = Color(255, 255, 255);
 }
 
-Lighting AmbientLight::applyLight(const Math::Point3D& point, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
+Lighting AmbientLight::applyLight(const Math::Point3D& point, const Math::Vector3D& normal, const Math::Point3D& viewPos, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
 {
     (void)primitives;
     (void)point;
+    (void)normal;
+    (void)viewPos;
     Lighting result;
 
     result.color.r = std::min(std::max(color.color.r, _lighting.color.r) + std::min(color.color.r * color.intensity, _lighting.color.r * _lighting.intensity), 255.0f);

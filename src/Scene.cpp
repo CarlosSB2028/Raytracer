@@ -79,26 +79,35 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
       closestColor.color = Color(255, 255, 255);
       closestColor.intensity = 0.0f;
 
-      double closestDistance = -1;
-      Math::Point3D intersectionPoint;
+      Lighting ambientLight = {Color(0, 0, 0), 0.0f};
       bool enlightened = false;
       Color objColor;
+
+      hitData closestHit;
+      closestHit.distance = -1;
 
       for (const auto &prim : primitives) {
         hitData hitResult = prim->hits(r);
         if (hitResult.distance > 0 &&
-            (closestDistance == -1 || hitResult.distance < closestDistance)) {
-          closestDistance = hitResult.distance;
-          intersectionPoint = hitResult.intersection;
+            (closestHit.distance < 0 ||
+             hitResult.distance < closestHit.distance)) {
+          closestHit = hitResult;
           objColor = prim->getMaterial()->getColor();
         }
       }
 
-      if (closestDistance > 0) {
+      if (closestHit.distance > 0) {
         enlightened = false;
         for (const auto &light : _lights) {
-          closestColor =
-              light->applyLight(intersectionPoint, closestColor, primitives);
+          if (dynamic_cast<AmbientLight *>(light.get())) {
+            ambientLight = light->applyLight(
+                closestHit.intersection, closestHit.normal,
+                _camera.getPosition(), ambientLight, primitives);
+          } else {
+            closestColor = light->applyLight(
+                closestHit.intersection, closestHit.normal,
+                _camera.getPosition(), closestColor, primitives);
+          }
           enlightened = true;
         }
       }
@@ -106,8 +115,21 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
       if (!enlightened) {
         closestColor.color = Color(0, 0, 0);
       } else {
+        ambientLight.color = ambientLight.color * ambientLight.intensity;
+        ambientLight.color = ambientLight.color * objColor;
+
         closestColor.color = closestColor.color * closestColor.intensity;
         closestColor.color = closestColor.color * objColor;
+
+        closestColor.color.r =
+            std::min(255, std::max(static_cast<int>(closestColor.color.r),
+                                   static_cast<int>(ambientLight.color.r)));
+        closestColor.color.g =
+            std::min(255, std::max(static_cast<int>(closestColor.color.g),
+                                   static_cast<int>(ambientLight.color.g)));
+        closestColor.color.b =
+            std::min(255, std::max(static_cast<int>(closestColor.color.b),
+                                   static_cast<int>(ambientLight.color.b)));
       }
 
       pixels[y * width + x] = {static_cast<sf::Uint8>(closestColor.color.r),

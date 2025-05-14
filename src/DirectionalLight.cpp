@@ -27,9 +27,9 @@ DirectionalLight::DirectionalLight()
     _intensity = 0.0f;
     _color = Color(255, 255, 255);
     _direction = Math::Vector3D(0.0f, -1.0f, 0.0f);
-    _diffuseCoeff = 0.9f;
-    _specularCoeff = 0.9f;
-    _shininess = 220.0f;
+    _diffuseCoeff = 0.0f;
+    _specularCoeff = 0.0f;
+    _shininess = 0.0f;
 }
 
 void DirectionalLight::setIntensity(float intensity)
@@ -149,7 +149,7 @@ Lighting DirectionalLight::applyPhongLighting(const Math::Point3D& point, const 
 Lighting DirectionalLight::applyLight(const Math::Point3D& point, const Math::Vector3D& normal, const Math::Point3D& viewPos,
     Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
 {
-    if (_shininess == 0.0f && _specularCoeff == 0.0f && _diffuseCoeff == 0.0f) {
+    if (_shininess != 0.0f && _specularCoeff != 0.0f && _diffuseCoeff != 0.0f) {
         return applyPhongLighting(point, normal, viewPos, color, primitives);
     }
     Math::Vector3D lightDir = Math::Vector3D(-_direction.x, -_direction.y, -_direction.z).normalized();

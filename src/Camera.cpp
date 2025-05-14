@@ -79,6 +79,11 @@ std::pair<int, int> Camera::getResolution() const
     return { resolutionWidth, resolutionHeight };
 }
 
+Math::Point3D Camera::getPosition() const
+{
+    return origin;
+}
+
 Math::Ray Camera::ray(double u, double v) const
 {
     // Compute point on the screen at (u, v)

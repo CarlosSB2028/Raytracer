@@ -309,6 +309,22 @@ void Parser::parseDirectionalLights(const libconfig::Setting &directionalList) {
     directionalLight->setColor(c2.r, c2.g, c2.b);
     directionalLight->setIntensity(intensity);
     directionalLight->setDirection(x, y, z);
+
+    if (directional.exists("diffuseCoeff")) {
+      float diffuse = directional["diffuseCoeff"];
+      directionalLight->setDiffuseCoeff(diffuse);
+    }
+
+    if (directional.exists("specularCoeff")) {
+      float specular = directional["specularCoeff"];
+      directionalLight->setSpecularCoeff(specular);
+    }
+
+    if (directional.exists("shininess")) {
+      int shininess = directional["shininess"];
+      directionalLight->setShininess(shininess);
+    }
+
     _lights.push_back(std::move(directionalLight));
   }
 }
@@ -335,6 +351,22 @@ void Parser::parsePointLights(const libconfig::Setting &pointList) {
     pointLight->setIntensity(intensity);
     pointLight->setPosition(x, y, z);
     pointLight->setReach(reach);
+
+    if (point.exists("diffuseCoeff")) {
+      float diffuse = point["diffuseCoeff"];
+      pointLight->setDiffuseCoeff(diffuse);
+    }
+
+    if (point.exists("specularCoeff")) {
+      float specular = point["specularCoeff"];
+      pointLight->setSpecularCoeff(specular);
+    }
+
+    if (point.exists("shininess")) {
+      int shininess = point["shininess"];
+      pointLight->setShininess(shininess);
+    }
+
     _lights.push_back(std::move(pointLight));
   }
 }

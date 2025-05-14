@@ -12,22 +12,23 @@
 #include "Math.hpp"
 #include "Color.hpp"
 #include "IPrimitive.hpp"
+#include <memory>
 
 class Lighting {
 public:
     Color color;
     float intensity;
 };
-#include <memory>
 
 class ILight {
 public:
     virtual ~ILight() = default;
 
     // Pure virtual function to get the color of the point after light application
-    virtual Lighting applyLight(const Math::Point3D& point, Lighting color, const std::vector<std::shared_ptr<IPrimitive>> &primitives) const = 0;
+    virtual Lighting applyLight(const Math::Point3D& point, const Math::Vector3D& normal,
+        const Math::Point3D& viewPos, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const = 0;
     virtual std::unique_ptr<ILight> clone() const = 0;
 };
 
-#endif
+#endif /* !ILIGHTS_HPP */
 

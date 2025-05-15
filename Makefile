@@ -38,6 +38,8 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/$(PRIMITIVES_DIR)/PrimitiveGroup.cpp \
 		   $(SRC_DIR)/$(PRIMITIVES_DIR)/Triangle.cpp \
 		   $(SRC_DIR)/$(PRIMITIVES_DIR)/Mesh.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/Fractal.cpp \
+		   $(SRC_DIR)/$(PRIMITIVES_DIR)/MandelBulb.cpp \
 		   $(SRC_DIR)/$(MATH_DIR)/Matrix4x4.cpp \
 		   $(SRC_DIR)/$(BASE_DIR)/FlatColorMaterial.cpp \
 		   $(SRC_DIR)/$(MATERIALS_DIR)/MirrorMaterial.cpp \
@@ -63,6 +65,7 @@ PLUGIN_SRCS = $(SRC_DIR)/$(PLUGIN_DIR)/SpherePlugin.cpp \
 			  $(SRC_DIR)/$(PLUGIN_DIR)/PointLightPlugin.cpp \
 			  $(SRC_DIR)/$(PLUGIN_DIR)/MeshPlugin.cpp \
 			  $(SRC_DIR)/$(PLUGIN_DIR)/TrianglePlugin.cpp \
+			  $(SRC_DIR)/$(PLUGIN_DIR)/FractalPlugin.cpp \
 
 PLUGIN_TARGETS = $(PLUGIN_DIR)/raytracer_sphere.so \
 				 $(PLUGIN_DIR)/raytracer_plane.so \
@@ -73,6 +76,7 @@ PLUGIN_TARGETS = $(PLUGIN_DIR)/raytracer_sphere.so \
 				 $(PLUGIN_DIR)/raytracer_point_light.so \
 				 $(PLUGIN_DIR)/raytracer_mesh.so \
 				 $(PLUGIN_DIR)/raytracer_triangle.so \
+				 $(PLUGIN_DIR)/raytracer_fractal.so
 
 all: core plugins
 
@@ -113,6 +117,10 @@ $(PLUGIN_DIR)/raytracer_mesh.so: $(SRC_DIR)/plugins/MeshPlugin.cpp
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 
 $(PLUGIN_DIR)/raytracer_triangle.so: $(SRC_DIR)/plugins/TrianglePlugin.cpp
+	mkdir -p $(PLUGIN_DIR)
+	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
+
+$(PLUGIN_DIR)/raytracer_fractal.so: $(SRC_DIR)/plugins/FractalPlugin.cpp
 	mkdir -p $(PLUGIN_DIR)
 	- $(CXX) $(SHARED_CXXFLAGS) $(INCLUDE) $< -o $@
 

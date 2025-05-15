@@ -33,3 +33,4 @@ class RefractiveMaterial : public IMaterial {
 };
 
 #endif /* !REFRACTIVEMATERIAL_HPP_ */
+

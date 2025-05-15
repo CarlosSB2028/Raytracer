@@ -79,3 +79,4 @@ Color TransparentMaterial::computeRefraction(
     }
     return _color;
 }
+

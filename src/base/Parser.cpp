@@ -103,31 +103,21 @@ void Parser::parseLights(const libconfig::Setting &light) {
     std::vector<std::string> registeredTypes =
         lightFactory.getRegisteredTypes();
 
-    if (light.exists("ambient") && lightFactory.isTypeRegistered("ambient")) {
-        auto ambientLight =
-            lightFactory.createLight("ambient", light["ambient"]);
-        if (ambientLight) {
-            _lights.push_back(std::move(ambientLight));
-        }
+    if (registeredTypes.empty()) {
+        std::cerr << "No light plugins registered, using legacy parsing methods"
+                  << std::endl;
     }
 
-    if (light.exists("directional") &&
-        lightFactory.isTypeRegistered("directional")) {
-        const libconfig::Setting &dirList = light["directional"];
-        for (int i = 0; i < dirList.getLength(); i++) {
-            auto dirLight = lightFactory.createLight("directional", dirList[i]);
-            if (dirLight) {
-                _lights.push_back(std::move(dirLight));
-            }
-        }
-    }
-
-    if (light.exists("point") && lightFactory.isTypeRegistered("point")) {
-        const libconfig::Setting &pointList = light["point"];
-        for (int i = 0; i < pointList.getLength(); i++) {
-            auto pointLight = lightFactory.createLight("point", pointList[i]);
-            if (pointLight) {
-                _lights.push_back(std::move(pointLight));
+    for (const auto &lightType : registeredTypes) {
+        std::string listName = lightType;
+        if (light.exists(listName)) {
+            const libconfig::Setting &typeList = light[listName];
+            for (int i = 0; i < typeList.getLength(); i++) {
+                auto lightObj =
+                    lightFactory.createLight(lightType, typeList[i]);
+                if (lightObj) {
+                    _lights.push_back(std::move(lightObj));
+                }
             }
         }
     }

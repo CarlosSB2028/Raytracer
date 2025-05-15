@@ -15,7 +15,8 @@
 class Cylinder : public IPrimitive {
    public:
     Cylinder(const Math::Point3D &base, const Math::Vector3D &axis,
-        double radius, std::shared_ptr<IMaterial> material);
+        double radius, std::shared_ptr<IMaterial> material, 
+        double height);
 
     hitData hits(const Math::Ray &ray) const noexcept override;
     std::shared_ptr<IMaterial> getMaterial() const noexcept override;
@@ -24,12 +25,9 @@ class Cylinder : public IPrimitive {
     Math::Point3D m_base;
     Math::Vector3D m_axis;
     double m_radius;
-    double m_radius_sq;  // Pré-calcul
+    double m_radius_sq;
+    double m_height; // Hauteur du cylindre (infini par défaut)
     std::shared_ptr<IMaterial> m_material;
-
-    // Optimisations
-    Math::Vector3D m_inv_axis;  // Pour calculs rapides
-    double m_dot_threshold = 1e-6;
 };
 
 #endif

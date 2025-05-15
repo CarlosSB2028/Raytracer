@@ -15,7 +15,6 @@
 #include "../base/Screen.hpp"
 #include "../lights/GroupLights.hpp"
 #include "../math/Math.hpp"
-#include "../primitives/LimitedCylinder.hpp"
 #include "../primitives/Plane.hpp"
 #include "../primitives/PrimitiveGroup.hpp"
 #include "../primitives/Sphere.hpp"

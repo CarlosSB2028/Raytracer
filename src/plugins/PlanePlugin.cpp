@@ -104,27 +104,48 @@ std::shared_ptr<IPrimitive> createPlane(const libconfig::Setting &setting) {
         Math::Matrix4x4 transform = Math::Matrix4x4::Identity();
         if (setting.exists("transform")) {
             const libconfig::Setting &t = setting["transform"];
-            double sx = t.exists("scale") ? t["scale"]["x"] : 1.0;
-            double sy = t.exists("scale") ? t["scale"]["y"] : 1.0;
-            double sz = t.exists("scale") ? t["scale"]["z"] : 1.0;
-            double rx = t.exists("rotation") ? t["rotation"]["x"] : 0.0;
-            double ry = t.exists("rotation") ? t["rotation"]["y"] : 0.0;
-            double rz = t.exists("rotation") ? t["rotation"]["z"] : 0.0;
-            double tx = t.exists("translation") ? t["translation"]["x"] : 0.0;
-            double ty = t.exists("translation") ? t["translation"]["y"] : 0.0;
-            double tz = t.exists("translation") ? t["translation"]["z"] : 0.0;
-            double xy = t.exists("shear") ? t["shear"]["xy"] : 0.0;
-            double xz = t.exists("shear") ? t["shear"]["xz"] : 0.0;
-            double yx = t.exists("shear") ? t["shear"]["yx"] : 0.0;
-            double yz = t.exists("shear") ? t["shear"]["yz"] : 0.0;
-            double zx = t.exists("shear") ? t["shear"]["zx"] : 0.0;
-            double zy = t.exists("shear") ? t["shear"]["zy"] : 0.0;
-
+        
+            // Utilisation d'une fonction lambda pour simplifier
+            // Utilisation d'une fonction lambda pour simplifier
+            auto getValue = [&](const libconfig::Setting &parent, const std::string &key, double defaultValue) -> double {
+                if (parent.exists(key)) {
+                    try {
+                        if (parent[key].getType() == libconfig::Setting::TypeInt) {
+                            return static_cast<double>(static_cast<int>(parent[key]));
+                        } else if (parent[key].getType() == libconfig::Setting::TypeFloat) {
+                            return static_cast<double>(parent[key]);
+                        }
+                    } catch (const libconfig::SettingTypeException &) {
+                        std::cerr << "Type error in transform setting: " << parent.getPath() << "." << key << std::endl;
+                    }
+                }
+                return defaultValue;
+            };
+        
+            double sx = t.exists("scale") ? getValue(t["scale"], "x", 1.0) : 1.0;
+            double sy = t.exists("scale") ? getValue(t["scale"], "y", 1.0) : 1.0;
+            double sz = t.exists("scale") ? getValue(t["scale"], "z", 1.0) : 1.0;
+        
+            double rx = t.exists("rotation") ? getValue(t["rotation"], "x", 0.0) : 0.0;
+            double ry = t.exists("rotation") ? getValue(t["rotation"], "y", 0.0) : 0.0;
+            double rz = t.exists("rotation") ? getValue(t["rotation"], "z", 0.0) : 0.0;
+        
+            double tx = t.exists("translation") ? getValue(t["translation"], "x", 0.0) : 0.0;
+            double ty = t.exists("translation") ? getValue(t["translation"], "y", 0.0) : 0.0;
+            double tz = t.exists("translation") ? getValue(t["translation"], "z", 0.0) : 0.0;
+        
+            double xy = t.exists("shear") ? getValue(t["shear"], "xy", 0.0) : 0.0;
+            double xz = t.exists("shear") ? getValue(t["shear"], "xz", 0.0) : 0.0;
+            double yx = t.exists("shear") ? getValue(t["shear"], "yx", 0.0) : 0.0;
+            double yz = t.exists("shear") ? getValue(t["shear"], "yz", 0.0) : 0.0;
+            double zx = t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
+            double zy = t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
+        
             transform = Math::Matrix4x4::applyTransformations(
                 sx, sy, sz, rx, ry, rz, tx, ty, tz, xy, xz, yx, yz, zx, zy
             );
-
-            // Applying the transformation to base and axis
+        
+            // Application de la transformation à l'apex et à l'axe
             origin = transform.transformPoint(origin);
             normal = transform.transformVector(normal).normalized();
         }

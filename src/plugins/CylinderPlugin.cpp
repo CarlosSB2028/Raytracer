@@ -6,7 +6,6 @@
 */
 
 #include "../primitives/Cylinder.hpp"
-#include "../primitives/LimitedCylinder.hpp"
 #include "../base/FlatColorMaterial.hpp"
 #include "../materials/MirrorMaterial.hpp"
 #include "../materials/ChessboardMaterial.hpp"
@@ -24,7 +23,6 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
         Math::Vector3D axis;
         double radius;
         double height;
-        bool isLimited = false;
 
         // Base
         if (setting.exists("base")) {
@@ -50,15 +48,16 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
 
         // Radius
         if (setting.exists("radius")) {
-            radius = static_cast<double>(setting.lookup("radius"));
+            radius = static_cast<double>((int)setting.lookup("radius"));
         } else {
             throw SettingNotFoundException((setting.getPath() + ".radius"));
         }
 
         // Height (Optional)
         if (setting.exists("height")) {
-            height = (double)((int)setting["height"]);
-            isLimited = true;
+            height = static_cast<double>((int)setting["height"]);
+        } else {
+            height = std::numeric_limits<double>::infinity();
         }
 
         // Material (Optional, defaults to white if not specified)
@@ -120,42 +119,51 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
         Math::Matrix4x4 transform = Math::Matrix4x4::Identity();
         if (setting.exists("transform")) {
             const libconfig::Setting &t = setting["transform"];
+
+            auto getValue = [&](const libconfig::Setting &parent, const std::string &key, double defaultValue) -> double {
+                if (parent.exists(key)) {
+                    try {
+                        if (parent[key].getType() == libconfig::Setting::TypeInt) {
+                            return static_cast<double>(static_cast<int>(parent[key]));
+                        } else if (parent[key].getType() == libconfig::Setting::TypeFloat) {
+                            return static_cast<double>(parent[key]);
+                        }
+                    } catch (const libconfig::SettingTypeException &) {
+                        std::cerr << "Type error in transform setting: " << parent.getPath() << "." << key << std::endl;
+                    }
+                }
+                return defaultValue;
+            };
         
-            double sx = t.exists("scale") && t["scale"].exists("x") ? static_cast<double>(t.lookup("scale.x")) : 1.0;
-            double sy = t.exists("scale") && t["scale"].exists("y") ? static_cast<double>(t.lookup("scale.y")) : 1.0;
-            double sz = t.exists("scale") && t["scale"].exists("z") ? static_cast<double>(t.lookup("scale.z")) : 1.0;
+            double sx = t.exists("scale") ? getValue(t["scale"], "x", 1.0) : 1.0;
+            double sy = t.exists("scale") ? getValue(t["scale"], "y", 1.0) : 1.0;
+            double sz = t.exists("scale") ? getValue(t["scale"], "z", 1.0) : 1.0;
         
-            double rx = t.exists("rotation") && t["rotation"].exists("x") ? static_cast<double>(t.lookup("rotation.x")) : 0.0;
-            double ry = t.exists("rotation") && t["rotation"].exists("y") ? static_cast<double>(t.lookup("rotation.y")) : 0.0;
-            double rz = t.exists("rotation") && t["rotation"].exists("z") ? static_cast<double>(t.lookup("rotation.z")) : 0.0;
+            double rx = t.exists("rotation") ? getValue(t["rotation"], "x", 0.0) : 0.0;
+            double ry = t.exists("rotation") ? getValue(t["rotation"], "y", 0.0) : 0.0;
+            double rz = t.exists("rotation") ? getValue(t["rotation"], "z", 0.0) : 0.0;
         
-            double tx = t.exists("translation") && t["translation"].exists("x") ? static_cast<double>(t.lookup("translation.x")) : 0.0;
-            double ty = t.exists("translation") && t["translation"].exists("y") ? static_cast<double>(t.lookup("translation.y")) : 0.0;
-            double tz = t.exists("translation") && t["translation"].exists("z") ? static_cast<double>(t.lookup("translation.z")) : 0.0;
+            double tx = t.exists("translation") ? getValue(t["translation"], "x", 0.0) : 0.0;
+            double ty = t.exists("translation") ? getValue(t["translation"], "y", 0.0) : 0.0;
+            double tz = t.exists("translation") ? getValue(t["translation"], "z", 0.0) : 0.0;
         
-            double xy = t.exists("shear") && t["shear"].exists("xy") ? static_cast<double>(t.lookup("shear.xy")) : 0.0;
-            double xz = t.exists("shear") && t["shear"].exists("xz") ? static_cast<double>(t.lookup("shear.xz")) : 0.0;
-            double yx = t.exists("shear") && t["shear"].exists("yx") ? static_cast<double>(t.lookup("shear.yx")) : 0.0;
-            double yz = t.exists("shear") && t["shear"].exists("yz") ? static_cast<double>(t.lookup("shear.yz")) : 0.0;
-            double zx = t.exists("shear") && t["shear"].exists("zx") ? static_cast<double>(t.lookup("shear.zx")) : 0.0;
-            double zy = t.exists("shear") && t["shear"].exists("zy") ? static_cast<double>(t.lookup("shear.zy")) : 0.0;
+            double xy = t.exists("shear") ? getValue(t["shear"], "xy", 0.0) : 0.0;
+            double xz = t.exists("shear") ? getValue(t["shear"], "xz", 0.0) : 0.0;
+            double yx = t.exists("shear") ? getValue(t["shear"], "yx", 0.0) : 0.0;
+            double yz = t.exists("shear") ? getValue(t["shear"], "yz", 0.0) : 0.0;
+            double zx = t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
+            double zy = t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
         
             transform = Math::Matrix4x4::applyTransformations(
                 sx, sy, sz, rx, ry, rz, tx, ty, tz, xy, xz, yx, yz, zx, zy
             );
         
-            // Applying the transformation to base and axis
+            // Application de la transformation à l'apex et à l'axe
             base = transform.transformPoint(base);
             axis = transform.transformVector(axis).normalized();
         }
 
-
-        // Create Cylinder (Limited or Infinite)
-        if (isLimited) {
-            return std::make_shared<LimitedCylinder>(base, axis, radius, height, material);
-        } else {
-            return std::make_shared<Cylinder>(base, axis, radius, material);
-        }
+        return std::make_shared<Cylinder>(base, axis, radius, material, height);
 
     } catch (const libconfig::SettingNotFoundException &e) {
         std::cerr << "Missing setting in cylinder config: " << e.getPath() << std::endl;

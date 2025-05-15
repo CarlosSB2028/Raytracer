@@ -6,7 +6,11 @@
 */
 
 #include "./Scene.hpp"
+#include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <thread>
 #include "../Exceptions/RayTracerException.hpp"
@@ -136,90 +140,131 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
             "Invalid dimensions for rendering: " + std::to_string(width) + "x" +
             std::to_string(height));
     }
-    std::vector<Pixel> pixels;
-    pixels.resize(width * height);
 
-    const auto &primitives = _primitives.getPrimitives();
-    double u, v = 0;
+    std::vector<Pixel> pixels(width * height);
 
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
-            u = static_cast<double>(x) / (width - 1);
-            v = static_cast<double>(y) / (height - 1);
-            Math::Ray r = _camera.ray(u, v);
+    unsigned int numThreads = std::thread::hardware_concurrency();
+    if (numThreads == 0)
+        numThreads = 4;
 
-            Lighting closestColor;
-            closestColor.color = Color(255, 255, 255);
-            closestColor.intensity = 0.0f;
+    std::cout << "Rendering using " << numThreads << " threads" << std::endl;
 
-            Lighting ambientLight = {Color(0, 0, 0), 0.0f};
-            bool enlightened = false;
-            Color objColor;
+    int rowsPerThread = height / numThreads;
 
-            hitData closestHit;
-            closestHit.distance = -1;
+    std::vector<std::thread> threads;
 
-            for (const auto &prim : primitives) {
-                hitData hitResult = prim->hits(r);
-                if (hitResult.distance > 0 &&
-                    (closestHit.distance < 0 ||
-                        hitResult.distance < closestHit.distance)) {
-                    closestHit = hitResult;
-                    objColor = prim->getMaterial()->getColor();
-                }
-            }
+    std::atomic<int> completedRows(0);
+    std::atomic<bool> renderingComplete(false);
 
-            if (closestHit.distance > 0) {
-                enlightened = false;
-                for (const auto &light : _lights) {
-                    if (dynamic_cast<AmbientLight *>(light.get())) {
-                        ambientLight = light->applyLight(
-                            closestHit.intersection, closestHit.normal,
-                            _camera.getPosition(), ambientLight, primitives);
-                    } else {
-                        closestColor = light->applyLight(
-                            closestHit.intersection, closestHit.normal,
-                            _camera.getPosition(), closestColor, primitives);
+    auto renderRows = [this, width, height, &pixels, &completedRows](
+                          int startRow, int endRow) {
+        for (int y = startRow; y < endRow; y++) {
+            for (int x = 0; x < width; x++) {
+                double u = static_cast<double>(x) / (width - 1);
+                double v = static_cast<double>(y) / (height - 1);
+                Math::Ray r = _camera.ray(u, v);
+
+                Lighting closestColor;
+                closestColor.color = Color(255, 255, 255);
+                closestColor.intensity = 0.0f;
+
+                Lighting ambientLight = {Color(0, 0, 0), 0.0f};
+                bool enlightened = false;
+                Color objColor;
+
+                hitData closestHit;
+                closestHit.distance = -1;
+
+                const auto &primitives = _primitives.getPrimitives();
+                for (const auto &prim : primitives) {
+                    hitData hitResult = prim->hits(r);
+                    if (hitResult.distance > 0 &&
+                        (closestHit.distance < 0 ||
+                            hitResult.distance < closestHit.distance)) {
+                        closestHit = hitResult;
+                        objColor = prim->getMaterial()->getColor();
                     }
-                    enlightened = true;
                 }
+
+                if (closestHit.distance > 0) {
+                    enlightened = false;
+                    for (const auto &light : _lights) {
+                        if (dynamic_cast<AmbientLight *>(light.get())) {
+                            ambientLight =
+                                light->applyLight(closestHit.intersection,
+                                    closestHit.normal, _camera.getPosition(),
+                                    ambientLight, primitives);
+                        } else {
+                            closestColor =
+                                light->applyLight(closestHit.intersection,
+                                    closestHit.normal, _camera.getPosition(),
+                                    closestColor, primitives);
+                        }
+                        enlightened = true;
+                    }
+                }
+
+                if (!enlightened) {
+                    closestColor.color = Color(0, 0, 0);
+                } else {
+                    ambientLight.color =
+                        ambientLight.color * ambientLight.intensity;
+                    ambientLight.color = ambientLight.color * objColor;
+
+                    closestColor.color =
+                        closestColor.color * closestColor.intensity;
+                    closestColor.color = closestColor.color * objColor;
+
+                    closestColor.color.r = std::min(
+                        255, std::max(static_cast<int>(closestColor.color.r),
+                                 static_cast<int>(ambientLight.color.r)));
+                    closestColor.color.g = std::min(
+                        255, std::max(static_cast<int>(closestColor.color.g),
+                                 static_cast<int>(ambientLight.color.g)));
+                    closestColor.color.b = std::min(
+                        255, std::max(static_cast<int>(closestColor.color.b),
+                                 static_cast<int>(ambientLight.color.b)));
+                }
+
+                pixels[y * width + x] = {
+                    static_cast<sf::Uint8>(closestColor.color.r),
+                    static_cast<sf::Uint8>(closestColor.color.g),
+                    static_cast<sf::Uint8>(closestColor.color.b)};
             }
-
-            if (!enlightened) {
-                closestColor.color = Color(0, 0, 0);
-            } else {
-                ambientLight.color =
-                    ambientLight.color * ambientLight.intensity;
-                ambientLight.color = ambientLight.color * objColor;
-
-                closestColor.color =
-                    closestColor.color * closestColor.intensity;
-                closestColor.color = closestColor.color * objColor;
-
-                closestColor.color.r = std::min(
-                    255, std::max(static_cast<int>(closestColor.color.r),
-                             static_cast<int>(ambientLight.color.r)));
-                closestColor.color.g = std::min(
-                    255, std::max(static_cast<int>(closestColor.color.g),
-                             static_cast<int>(ambientLight.color.g)));
-                closestColor.color.b = std::min(
-                    255, std::max(static_cast<int>(closestColor.color.b),
-                             static_cast<int>(ambientLight.color.b)));
-            }
-
-            pixels[y * width + x] = {
-                static_cast<sf::Uint8>(closestColor.color.r),
-                static_cast<sf::Uint8>(closestColor.color.g),
-                static_cast<sf::Uint8>(closestColor.color.b)};
+            completedRows.fetch_add(1);
         }
+    };
 
-        if (height >= 10 && y % (height / 10) == 0) {
-            std::cout << "Rendering... " << (y * 100 / height) << "%"
-                      << std::endl;
-        }
+    for (unsigned int i = 0; i < numThreads; i++) {
+        int startRow = i * rowsPerThread;
+        int endRow = (i == numThreads - 1) ? height : (i + 1) * rowsPerThread;
+        threads.emplace_back(renderRows, startRow, endRow);
     }
 
-    std::cout << "Rendering complete." << std::endl;
+    std::thread progressThread([&completedRows, &renderingComplete, height]() {
+        while (!renderingComplete) {
+            int rowsDone = completedRows.load();
+            int percentage = (rowsDone * 100) / height;
+
+            std::cout << "\rRendering progress: " << percentage << "% ("
+                      << rowsDone << "/" << height << " rows)" << std::flush;
+
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+            if (rowsDone >= height)
+                break;
+        }
+        std::cout << "\rRendering complete: 100% (" << height << "/" << height
+                  << " rows)" << std::endl;
+    });
+
+    for (auto &thread : threads) {
+        thread.join();
+    }
+
+    renderingComplete = true;
+    progressThread.join();
+
     return pixels;
 }
 

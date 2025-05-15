@@ -41,7 +41,8 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/SceneBuilder.cpp \
 		   $(SRC_DIR)/$(FACTORY_DIR)/PluginManager.cpp \
 		   $(SRC_DIR)/$(FACTORY_DIR)/PrimitiveFactory.cpp \
-		   $(SRC_DIR)/$(FACTORY_DIR)/LightFactory.cpp
+		   $(SRC_DIR)/$(FACTORY_DIR)/LightFactory.cpp \
+		   $(SRC_DIR)/RefractiveMaterial.cpp
 
 RAY_OBJS = $(RAY_SRCS:$(SRC_DIR)/%.cpp=$(BUILD_DIR)/%.o)
 

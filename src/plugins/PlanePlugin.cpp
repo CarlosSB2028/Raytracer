@@ -10,6 +10,7 @@
 #include "../../includes/ChessboardMaterial.hpp"
 #include "../../includes/TransparentMaterial.hpp"
 #include "../../includes/Plane.hpp"
+#include "../../includes/RefractiveMaterial.hpp"
 #include "../plugin/PrimitiveFactory.hpp"
 #include <iostream>
 #include <libconfig.h++>
@@ -92,6 +93,14 @@ std::shared_ptr<IPrimitive> createPlane(const libconfig::Setting &setting) {
         Color color(r, g, b);
         float refractionIndex = setting["refractionIndex"];
         material = std::make_shared<TransparentMaterial>(color, refractionIndex);
+      } else if (materialType == "refractive") {
+        const libconfig::Setting &col = setting["color"];
+        int r = col["r"];
+        int g = col["g"];
+        int b = col["b"];
+        Color color(r, g, b);
+        float refractionIndex = setting["refractionIndex"];
+        material = std::make_shared<RefractiveMaterial>(color, refractionIndex);
       } else {
         std::cerr << "Unknown material type: " << materialType << std::endl;
         material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));

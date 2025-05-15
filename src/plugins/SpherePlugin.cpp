@@ -9,6 +9,7 @@
 #include "../../includes/MirrorMaterial.hpp"
 #include "../../includes/ChessboardMaterial.hpp"
 #include "../../includes/TransparentMaterial.hpp"
+#include "../../includes/RefractiveMaterial.hpp"
 #include "../../includes/Sphere.hpp"
 #include "../plugin/PrimitiveFactory.hpp"
 #include <iostream>
@@ -48,6 +49,16 @@ std::shared_ptr<IPrimitive> createSphere(const libconfig::Setting &setting) {
         Color color(r, g, b);
         float refractionIndex = setting["refractionIndex"];
         material = std::make_shared<TransparentMaterial>(color, refractionIndex);
+      } else if (materialType == "refractive") {
+        const libconfig::Setting &col = setting["color"];
+        int r = col["r"];
+        int g = col["g"];
+        int b = col["b"];
+        Color color(r, g, b);
+        float refractionIndex = setting["refractionIndex"];
+        material = std::make_shared<RefractiveMaterial>(color, refractionIndex);
+      } else if (materialType == "mirror") {
+        material = std::make_shared<MirrorMaterial>();
       } else {
         std::cerr << "Unknown material type: " << materialType << std::endl;
         material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));

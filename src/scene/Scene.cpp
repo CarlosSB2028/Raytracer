@@ -92,7 +92,7 @@ void Scene::reloadConfig() {
         }
 
         auto [width, height] = _camera.getResolution();
-        _pixelBuffer = renderPixels(width, height);
+        _pixelBuffer = renderPixels(width, height, 4);
 
         std::cout << "Scene reloaded successfully!" << std::endl;
     } catch (const RayTracerException &e) {
@@ -122,7 +122,7 @@ void Scene::render(bool sfml, const std::string &outputFile) {
         _lights.push_back(std::move(defaultLight));
     }
 
-    _pixelBuffer = renderPixels(width, height);
+    _pixelBuffer = renderPixels(width, height, 4);
 
     writePPM(outputFile, width, height, _pixelBuffer);
     std::cout << "Image saved to " << outputFile << std::endl;
@@ -134,7 +134,8 @@ void Scene::render(bool sfml, const std::string &outputFile) {
     }
 }
 
-std::vector<Pixel> Scene::renderPixels(int width, int height) {
+std::vector<Pixel> Scene::renderPixels(
+    int width, int height, int samplesPerPixel = 4) {
     if (width <= 0 || height <= 0) {
         throw RenderingException(
             "Invalid dimensions for rendering: " + std::to_string(width) + "x" +
@@ -156,80 +157,96 @@ std::vector<Pixel> Scene::renderPixels(int width, int height) {
     std::atomic<int> completedRows(0);
     std::atomic<bool> renderingComplete(false);
 
-    auto renderRows = [this, width, height, &pixels, &completedRows](
-                          int startRow, int endRow) {
+    auto renderRows = [this, width, height, samplesPerPixel, &pixels,
+                          &completedRows](int startRow, int endRow) {
+        int sampleSide = static_cast<int>(std::sqrt(samplesPerPixel));
+
         for (int y = startRow; y < endRow; y++) {
             for (int x = 0; x < width; x++) {
-                double u = static_cast<double>(x) / (width - 1);
-                double v = static_cast<double>(y) / (height - 1);
-                Math::Ray r = _camera.ray(u, v);
+                int r = 0, g = 0, b = 0;
 
-                Lighting closestColor;
-                closestColor.color = Color(255, 255, 255);
-                closestColor.intensity = 0.0f;
+                for (int sy = 0; sy < sampleSide; sy++) {
+                    for (int sx = 0; sx < sampleSide; sx++) {
+                        double u = std::min(
+                            1.0, (x + (sx + 0.5) / sampleSide) / (width - 1));
+                        double v = std::min(
+                            1.0, (y + (sy + 0.5) / sampleSide) / (height - 1));
+                        Math::Ray ray = _camera.ray(u, v);
 
-                Lighting ambientLight = {Color(0, 0, 0), 0.0f};
-                bool enlightened = false;
-                Color objColor;
+                        Lighting closestColor;
+                        closestColor.color = Color(255, 255, 255);
+                        closestColor.intensity = 0.0f;
 
-                hitData closestHit;
-                closestHit.distance = -1;
+                        Lighting ambientLight = {Color(0, 0, 0), 0.0f};
+                        bool enlightened = false;
+                        Color objColor;
 
-                const auto &primitives = _primitives.getPrimitives();
-                for (const auto &prim : primitives) {
-                    hitData hitResult = prim->hits(r);
-                    if (hitResult.distance > 0 &&
-                        (closestHit.distance < 0 ||
-                            hitResult.distance < closestHit.distance)) {
-                        closestHit = hitResult;
-                        objColor = prim->getMaterial()->getColor();
-                    }
-                }
+                        hitData closestHit;
+                        closestHit.distance = -1;
 
-                if (closestHit.distance > 0) {
-                    enlightened = false;
-                    for (const auto &light : _lights) {
-                        if (dynamic_cast<AmbientLight *>(light.get())) {
-                            ambientLight =
-                                light->applyLight(closestHit.intersection,
-                                    closestHit.normal, _camera.getPosition(),
-                                    ambientLight, primitives);
-                        } else {
-                            closestColor =
-                                light->applyLight(closestHit.intersection,
-                                    closestHit.normal, _camera.getPosition(),
-                                    closestColor, primitives);
+                        const auto &primitives = _primitives.getPrimitives();
+                        for (const auto &prim : primitives) {
+                            hitData hitResult = prim->hits(ray);
+                            if (hitResult.distance > 0 &&
+                                (closestHit.distance < 0 ||
+                                    hitResult.distance < closestHit.distance)) {
+                                closestHit = hitResult;
+                                objColor = prim->getMaterial()->getColor();
+                            }
                         }
-                        enlightened = true;
+
+                        if (closestHit.distance > 0) {
+                            enlightened = false;
+                            for (const auto &light : _lights) {
+                                if (dynamic_cast<AmbientLight *>(light.get())) {
+                                    ambientLight = light->applyLight(
+                                        closestHit.intersection,
+                                        closestHit.normal,
+                                        _camera.getPosition(), ambientLight,
+                                        primitives);
+                                } else {
+                                    closestColor = light->applyLight(
+                                        closestHit.intersection,
+                                        closestHit.normal,
+                                        _camera.getPosition(), closestColor,
+                                        primitives);
+                                }
+                                enlightened = true;
+                            }
+                        }
+
+                        if (!enlightened) {
+                            closestColor.color = Color(0, 0, 0);
+                        } else {
+                            ambientLight.color =
+                                ambientLight.color * ambientLight.intensity;
+                            ambientLight.color = ambientLight.color * objColor;
+
+                            closestColor.color =
+                                closestColor.color * closestColor.intensity;
+                            closestColor.color = closestColor.color * objColor;
+
+                            closestColor.color.r = std::min(255,
+                                std::max(static_cast<int>(closestColor.color.r),
+                                    static_cast<int>(ambientLight.color.r)));
+                            closestColor.color.g = std::min(255,
+                                std::max(static_cast<int>(closestColor.color.g),
+                                    static_cast<int>(ambientLight.color.g)));
+                            closestColor.color.b = std::min(255,
+                                std::max(static_cast<int>(closestColor.color.b),
+                                    static_cast<int>(ambientLight.color.b)));
+                        }
+
+                        r += closestColor.color.r;
+                        g += closestColor.color.g;
+                        b += closestColor.color.b;
                     }
-                }
-
-                if (!enlightened) {
-                    closestColor.color = Color(0, 0, 0);
-                } else {
-                    ambientLight.color =
-                        ambientLight.color * ambientLight.intensity;
-                    ambientLight.color = ambientLight.color * objColor;
-
-                    closestColor.color =
-                        closestColor.color * closestColor.intensity;
-                    closestColor.color = closestColor.color * objColor;
-
-                    closestColor.color.r = std::min(
-                        255, std::max(static_cast<int>(closestColor.color.r),
-                                 static_cast<int>(ambientLight.color.r)));
-                    closestColor.color.g = std::min(
-                        255, std::max(static_cast<int>(closestColor.color.g),
-                                 static_cast<int>(ambientLight.color.g)));
-                    closestColor.color.b = std::min(
-                        255, std::max(static_cast<int>(closestColor.color.b),
-                                 static_cast<int>(ambientLight.color.b)));
                 }
 
                 pixels[y * width + x] = {
-                    static_cast<sf::Uint8>(closestColor.color.r),
-                    static_cast<sf::Uint8>(closestColor.color.g),
-                    static_cast<sf::Uint8>(closestColor.color.b)};
+                    static_cast<sf::Uint8>(r / samplesPerPixel),
+                    static_cast<sf::Uint8>(g / samplesPerPixel),
+                    static_cast<sf::Uint8>(b / samplesPerPixel)};
             }
             completedRows.fetch_add(1);
         }

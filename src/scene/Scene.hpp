@@ -37,7 +37,7 @@ class Scene {
     std::filesystem::file_time_type _lastWriteTime;
 
     void displaySFML(int width, int height, const std::vector<Pixel> &pixels);
-    std::vector<Pixel> renderPixels(int width, int height);
+    std::vector<Pixel> renderPixels(int width, int height, int sample);
     void writePPM(const std::string &filename, int width, int height,
         const std::vector<Pixel> &pixels);
 

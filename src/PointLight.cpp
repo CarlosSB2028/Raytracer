@@ -26,9 +26,9 @@ PointLight::PointLight()
     _color = Color(255, 255, 255);
     _position = Math::Point3D(0.0f, 0.0f, 0.0f);
     _reach = 500.0f;
-    _diffuseCoeff = 1.0f;
-    _specularCoeff = 1.0f;
-    _shininess = 200.0f;
+    _diffuseCoeff = 0.0f;
+    _specularCoeff = 0.0f;
+    _shininess = 0.0f;
 }
 
 void PointLight::setDiffuseCoeff(float coeff)
@@ -168,12 +168,14 @@ Lighting PointLight::applyPhongLighting(const Math::Point3D& point, const Math::
 Lighting PointLight::applyLight(const Math::Point3D& point, const Math::Vector3D& normal,
     const Math::Point3D& viewPos, Lighting color, const std::vector<std::shared_ptr<IPrimitive>>& primitives) const
 {
-    if (_shininess == 0.0f && _specularCoeff == 0.0f && _diffuseCoeff == 0.0f) {
-        return applyPhongLighting(point, normal, viewPos, color, primitives);
+    if (_intensity <= 0.0f) {
+        return color; // No light if intensity is zero
     }
-
     if (point == _position) {
         return color; // No light if the point is the same as the light position
+    }
+    if (_shininess != 0.0f && _specularCoeff != 0.0f && _diffuseCoeff != 0.0f) {
+        return applyPhongLighting(point, normal, viewPos, color, primitives);
     }
     Math::Vector3D lightDir = Math::Vector3D(_position.x - point.x, _position.y - point.y, _position.z - point.z).normalized();
     const double bias = 0.001; // Small offset to prevent self-intersection

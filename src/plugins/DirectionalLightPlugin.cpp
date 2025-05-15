@@ -53,6 +53,25 @@ std::unique_ptr<ILight> createDirectionalLight(
             light->setDirection(0.0f, -1.0f, 0.0f);
         }
 
+        if (setting.exists("diffuseCoeff")) {
+            float diffuseCoeff = setting["diffuseCoeff"];
+            light->setDiffuseCoeff(diffuseCoeff);
+        } else {
+            light->setDiffuseCoeff(0.0f);
+        }
+        if (setting.exists("specularCoeff")) {
+            float specularCoeff = setting["specularCoeff"];
+            light->setSpecularCoeff(specularCoeff);
+        } else {
+            light->setSpecularCoeff(0.0f);
+        }
+        if (setting.exists("shininess")) {
+            int shininess = setting["shininess"];
+            light->setShininess(static_cast<float>(shininess));
+        } else {
+            light->setShininess(0.0f);
+        }
+
         return light;
 
     } catch (const libconfig::SettingNotFoundException &e) {

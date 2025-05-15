@@ -238,5 +238,8 @@ std::unique_ptr<ILight> PointLight::clone() const {
     copy->setColor(_color.r, _color.g, _color.b);
     copy->setPosition(_position.x, _position.y, _position.z);
     copy->setReach(_reach);
+    copy->setDiffuseCoeff(_diffuseCoeff);
+    copy->setSpecularCoeff(_specularCoeff);
+    copy->setShininess(_shininess);
     return copy;
 }

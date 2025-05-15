@@ -9,6 +9,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+#include <filesystem>
 #include <memory>
 #include <string>
 #include <vector>
@@ -32,6 +33,8 @@ class Scene {
     PrimitiveGroup _primitives;
     std::vector<std::unique_ptr<ILight>> _lights;
     std::vector<Pixel> _pixelBuffer;
+    std::string _configFilePath;
+    std::filesystem::file_time_type _lastWriteTime;
 
     void displaySFML(int width, int height, const std::vector<Pixel> &pixels);
     std::vector<Pixel> renderPixels(int width, int height);
@@ -45,6 +48,12 @@ class Scene {
     void setCamera(const Camera &camera);
     void addPrimitive(std::shared_ptr<IPrimitive> primitive);
     void addLight(std::unique_ptr<ILight> light);
+
+    void setConfigFilePath(const std::string &path);
+    bool checkConfigModified();
+    void reloadConfig();
+    void updateSFMLImage(sf::Image &image, int width, int height,
+        const std::vector<Pixel> &pixels);
 
     const Camera &getCamera() const;
     const PrimitiveGroup &getPrimitives() const;

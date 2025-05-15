@@ -44,6 +44,9 @@ class Parser {
     const Camera &getCamera() const;
     const std::vector<std::shared_ptr<IPrimitive>> &getPrimitives() const;
     const std::vector<std::unique_ptr<ILight>> &getLights() const;
+    const std::string &getFilePath() const {
+        return _filepath;
+    }
 
    private:
     void parseCamera(const libconfig::Setting &cam);

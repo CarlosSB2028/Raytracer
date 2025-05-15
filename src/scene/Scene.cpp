@@ -10,6 +10,7 @@
 #include <iostream>
 #include <thread>
 #include "../Exceptions/RayTracerException.hpp"
+#include "../base/Parser.hpp"
 #include "../lights/AmbientLight.hpp"
 
 Scene::Scene() {
@@ -40,6 +41,63 @@ const PrimitiveGroup &Scene::getPrimitives() const {
 
 const std::vector<std::unique_ptr<ILight>> &Scene::getLights() const {
     return _lights;
+}
+
+void Scene::setConfigFilePath(const std::string &path) {
+    _configFilePath = path;
+    _lastWriteTime = std::filesystem::last_write_time(path);
+}
+
+bool Scene::checkConfigModified() {
+    if (_configFilePath.empty())
+        return false;
+
+    try {
+        auto currentWriteTime =
+            std::filesystem::last_write_time(_configFilePath);
+        if (currentWriteTime != _lastWriteTime) {
+            _lastWriteTime = currentWriteTime;
+            return true;
+        }
+    } catch (const std::filesystem::filesystem_error &e) {
+        std::cerr << "Error checking file modification time: " << e.what()
+                  << std::endl;
+    }
+
+    return false;
+}
+
+void Scene::reloadConfig() {
+    try {
+        std::cout << "Config file changed, reloading scene..." << std::endl;
+
+        Parser parser(_configFilePath);
+        parser.parse();
+
+        _primitives = PrimitiveGroup();
+        _lights.clear();
+
+        _camera = parser.getCamera();
+
+        for (const auto &primitive : parser.getPrimitives()) {
+            _primitives.add(primitive);
+        }
+
+        for (const auto &light : parser.getLights()) {
+            _lights.push_back(light->clone());
+        }
+
+        auto [width, height] = _camera.getResolution();
+        _pixelBuffer = renderPixels(width, height);
+
+        std::cout << "Scene reloaded successfully!" << std::endl;
+    } catch (const RayTracerException &e) {
+        std::cerr << "Error reloading config: " << e.getFormattedMessage()
+                  << std::endl;
+    } catch (const std::exception &e) {
+        std::cerr << "Unhandled error reloading config: " << e.what()
+                  << std::endl;
+    }
 }
 
 void Scene::render(bool sfml, const std::string &outputFile) {
@@ -172,17 +230,15 @@ void Scene::displaySFML(
     sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
     sf::Image image;
     image.create(width, height, sf::Color::Black);
-
-    for (int y = 0; y < height; y++) {
-        for (int x = 0; x < width; x++) {
-            const auto &pixel = pixels[y * width + x];
-            image.setPixel(x, y, sf::Color(pixel.r, pixel.g, pixel.b));
-        }
-    }
-
     sf::Texture texture;
+    sf::Sprite sprite;
+
+    updateSFMLImage(image, width, height, pixels);
     texture.loadFromImage(image);
-    sf::Sprite sprite(texture);
+    sprite.setTexture(texture);
+
+    sf::Clock reloadClock;
+    const float reloadCheckInterval = 1.f;
 
     while (window.isOpen()) {
         sf::Event event;
@@ -193,9 +249,32 @@ void Scene::displaySFML(
                 window.close();
             }
         }
+
+        if (reloadClock.getElapsedTime().asSeconds() >= reloadCheckInterval) {
+            reloadClock.restart();
+
+            if (checkConfigModified()) {
+                reloadConfig();
+                window.create(sf::VideoMode(width, height), "Ray Tracer");
+                updateSFMLImage(image, width, height, _pixelBuffer);
+                texture.loadFromImage(image);
+                sprite.setTexture(texture);
+            }
+        }
+
         window.clear();
         window.draw(sprite);
         window.display();
+    }
+}
+
+void Scene::updateSFMLImage(
+    sf::Image &image, int width, int height, const std::vector<Pixel> &pixels) {
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            const auto &pixel = pixels[y * width + x];
+            image.setPixel(x, y, sf::Color(pixel.r, pixel.g, pixel.b));
+        }
     }
 }
 

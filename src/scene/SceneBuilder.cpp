@@ -35,6 +35,7 @@ SceneBuilder &SceneBuilder::addLight(std::unique_ptr<ILight> light) {
 
 SceneBuilder &SceneBuilder::buildFromParser(const Parser &parser) {
     _scene->setCamera(parser.getCamera());
+    _scene->setConfigFilePath(parser.getFilePath());
 
     for (const auto &primitive : parser.getPrimitives()) {
         _scene->addPrimitive(primitive);

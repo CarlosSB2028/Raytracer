@@ -15,23 +15,18 @@ ChessboardMaterial::ChessboardMaterial(Color color1, Color color2, float scale)
 
 Color ChessboardMaterial::getColor() const
 {
-    return _color1; // Return the first color as base color
+    return _color1;
 }
 
-Color ChessboardMaterial::getColorAt(const Math::Point3D& point) const
-{
-    // Apply scaling to the point
-    double x = point.x * _scale;
-    double z = point.z * _scale;
-    
-    // Get integer positions (floor of coordinates)
-    int ix = static_cast<int>(std::floor(x));
-    int iz = static_cast<int>(std::floor(z));
-    
-    // Chessboard pattern logic: check if sum of x and z is even or odd
-    // Alternative: (ix & 1) != (iz & 1) for bit-level check
-    bool isWhiteSquare = (ix + iz) % 2 == 0;
-    
-    // Return appropriate color based on the pattern
+Color ChessboardMaterial::getColorAt(const Math::Point3D& point) const {
+    double coord1 = point.x * _scale;
+    double coord2 = point.z * _scale;
+    if (std::abs(point.z - std::floor(point.z)) < 0.01) {
+        coord2 = point.y * _scale;
+    }
+    int tile1 = static_cast<int>(std::floor(coord1));
+    int tile2 = static_cast<int>(std::floor(coord2));
+    bool isWhiteSquare = ((tile1 + tile2) % 2) == 0;
+
     return isWhiteSquare ? _color1 : _color2;
 }

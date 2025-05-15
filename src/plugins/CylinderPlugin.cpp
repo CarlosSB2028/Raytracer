@@ -9,6 +9,7 @@
 #include "../../includes/FlatColorMaterial.hpp"
 #include "../../includes/LimitedCylinder.hpp"
 #include "../../includes/MirrorMaterial.hpp"
+#include "../../includes/ChessboardMaterial.hpp"
 #include "../plugin/PrimitiveFactory.hpp"
 #include <iostream>
 
@@ -60,6 +61,20 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
       std::string materialType = setting["material"].c_str();
       if (materialType == "mirror") {
         material = std::make_shared<MirrorMaterial>();
+      } else if (materialType == "chessboard") {
+        const libconfig::Setting &col1 = setting["color1"];
+        int r1 = col1["r"];
+        int g1 = col1["g"];
+        int b1 = col1["b"];
+        Color color1(r1, g1, b1);
+
+        const libconfig::Setting &col2 = setting["color2"];
+        int r2 = col2["r"];
+        int g2 = col2["g"];
+        int b2 = col2["b"];
+        Color color2(r2, g2, b2);
+
+        material = std::make_shared<ChessboardMaterial>(color1, color2);
       } else {
         std::cerr << "Unknown material type: " << materialType << std::endl;
         material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));

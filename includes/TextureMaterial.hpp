@@ -15,11 +15,9 @@ class TextureMaterial : public IMaterial {
     public:
         TextureMaterial(const std::string& filepath);
         ~TextureMaterial() = default;
-        
-        Color getColor() const override { return Color(255, 255, 255); } // Default color
+        Color getColor() const override { return Color(255, 255, 255); }
         Color getColorAt(const Math::Point3D& point) const override;
         MaterialType getType() const override { return TEXTURE_FILE; }
-        
     private:
         sf::Image _texture;
         bool _loaded;

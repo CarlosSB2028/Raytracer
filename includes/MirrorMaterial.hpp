@@ -13,12 +13,9 @@ class MirrorMaterial : public IMaterial {
     public:
         MirrorMaterial(float reflectivity = 0.8f);
         ~MirrorMaterial() = default;
-        
         Color getColor() const override;
         MaterialType getType() const override { return MIRROR; }
-        
         float getReflectivity() const override { return _reflectivity; }
-        
         Color computeReflection(
             const Math::Ray& ray,
             const Math::Vector3D& normal,
@@ -26,7 +23,6 @@ class MirrorMaterial : public IMaterial {
             const std::vector<std::shared_ptr<IPrimitive>>& primitives,
             const std::vector<std::unique_ptr<ILight>>& lights,
             int depth) const override;
-            
     private:
         float _reflectivity;
 };

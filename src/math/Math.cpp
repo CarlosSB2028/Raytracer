@@ -8,6 +8,7 @@
 
 #include "./Math.hpp"
 #include <cmath>
+#include <iostream>
 #include <limits>
 #include <stdexcept>
 #include "../Exceptions/RayTracerException.hpp"
@@ -39,7 +40,9 @@ Vector3D Vector3D::cross(const Vector3D &other) const noexcept {
 Vector3D Vector3D::normalized() const {
     const double len = length();
     if (len < std::numeric_limits<double>::epsilon()) {
-        throw MathException("Cannot normalize a zero-length vector");
+        std::cerr << "Warning: Attempted to normalize a zero-length vector"
+                  << std::endl;
+        return Vector3D(0, 1, 0);
     }
     return *this / len;
 }

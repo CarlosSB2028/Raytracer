@@ -12,6 +12,7 @@
 #include <stdexcept>
 
 namespace Math {
+
 Vector3D::Vector3D() noexcept : x(0), y(0), z(0) {}
 Vector3D::Vector3D(double x, double y, double z) noexcept : x(x), y(y), z(z) {}
 Vector3D::~Vector3D() noexcept = default;

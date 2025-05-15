@@ -38,9 +38,10 @@ void Camera::updateScreen()
     Math::Vector3D right(screenWidth, 0, 0);    // Horizontal vector
     Math::Vector3D down(0, -screenHeight, 0);   // Vertical vector (downward)
 
-    // Create camera-to-world transformation matrix
-    Math::Matrix4x4 camToWorld;
-    camToWorld = camToWorld.fromRotationTranslation(rotation, origin);
+    // Create camera-to-world transformation matrix (Rotation + Translation)
+    Math::Matrix4x4 camToWorld = 
+        Math::Matrix4x4::Rotation(rotation.x, rotation.y, rotation.z) *
+        Math::Matrix4x4::Translation(origin.x, origin.y, origin.z);
 
     // Transform screen to world space
     screen = Rectangle3D();
@@ -48,6 +49,7 @@ void Camera::updateScreen()
     screen.bottom_side = camToWorld.transformVector(right);
     screen.left_side = camToWorld.transformVector(down);
 }
+
 
 void Camera::setPosition(const Math::Point3D& pos)
 {

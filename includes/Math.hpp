@@ -3,7 +3,7 @@
 ** EPITECH PROJECT, 2025
 ** B-OOP-400 Raytracer
 ** File description:
-** math classes definitions
+** Math
 */
 
 #ifndef MATH_HPP
@@ -14,12 +14,13 @@
 #include <stdexcept>
 
 namespace Math {
+
 inline double toRadians(double degrees) noexcept {
-  return degrees * (M_PI / 180.0);
+    return degrees * (M_PI / 180.0);
 }
 
 inline double toDegrees(double radians) noexcept {
-  return radians * (180.0 / M_PI);
+    return radians * (180.0 / M_PI);
 }
 
 class Vector3D {
@@ -90,6 +91,7 @@ public:
 inline Vector3D reflect(const Vector3D &incident, const Vector3D &normal) {
   return incident - normal * (2 * incident.dot(normal));
 }
+
 } // namespace Math
 
 #endif // MATH_HPP

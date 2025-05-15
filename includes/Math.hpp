@@ -53,6 +53,19 @@ public:
   bool operator==(const Vector3D &other) const noexcept;
 };
 
+class Point2D {
+public:
+  double u, v;
+
+  Point2D() noexcept;
+  Point2D(double u, double v) noexcept;
+  ~Point2D() noexcept;
+
+  double distance_to(const Point2D& other) const noexcept;
+  bool operator==(const Point2D& other) const noexcept;
+};
+
+
 class Point3D {
 public:
   double x, y, z;

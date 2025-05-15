@@ -10,6 +10,7 @@
 #include "../../includes/ChessboardMaterial.hpp"
 #include "../../includes/TransparentMaterial.hpp"
 #include "../../includes/RefractiveMaterial.hpp"
+#include "../../includes/PerlinNoiseMaterial.hpp"
 #include "../../includes/Sphere.hpp"
 #include "../plugin/PrimitiveFactory.hpp"
 #include <iostream>
@@ -59,6 +60,24 @@ std::shared_ptr<IPrimitive> createSphere(const libconfig::Setting &setting) {
         material = std::make_shared<RefractiveMaterial>(color, refractionIndex);
       } else if (materialType == "mirror") {
         material = std::make_shared<MirrorMaterial>();
+      } else if (materialType == "perlin") {
+        const libconfig::Setting &col1 = setting["color1"];
+        int r1 = col1["r"];
+        int g1 = col1["g"];
+        int b1 = col1["b"];
+        Color color1(r1, g1, b1);
+
+        const libconfig::Setting &col2 = setting["color2"];
+        int r2 = col2["r"];
+        int g2 = col2["g"];
+        int b2 = col2["b"];
+        Color color2(r2, g2, b2);
+
+        float scale = setting["scale"];
+        float turbulence = setting["turbulence"];
+
+        material =
+            std::make_shared<PerlinNoiseMaterial>(color1, color2, scale, turbulence);
       } else {
         std::cerr << "Unknown material type: " << materialType << std::endl;
         material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));

@@ -45,24 +45,46 @@ Color MirrorMaterial::computeReflection(
         }
     }
     if (closestDistance > 0 && material) {
-        Color baseColor = material->getColorAt(intersectionPoint);
-        Lighting lighting;
-        lighting.color = Color(255, 255, 255);
-        lighting.intensity = 0.0f;
-        for (const auto& light : lights) {
-            lighting = light->applyLight(
-                intersectionPoint,
-                intersectionNormal,
-                reflectedRay.getOrigin(),
-                lighting,
-                primitives
-            );
-        }
-        Color reflectedColor = lighting.color * lighting.intensity * baseColor;
-        if (material->getType() == MIRROR && depth > 1) {
-            reflectedColor = reflectedColor + 
-                material->computeReflection(reflectedRay, intersectionNormal, 
-                                         intersectionPoint, primitives, lights, depth - 1);
+        Color reflectedColor;
+        if (material->getType() == TRANSPARENT || material->getType() == REFRACTIVE) {
+            reflectedColor = material->computeRefraction(
+                reflectedRay, intersectionNormal, intersectionPoint,
+                primitives, lights, depth - 1);
+        } else if (material->getType() == MIRROR) {
+            Color baseColor = material->getColorAt(intersectionPoint);
+            Lighting lighting;
+            lighting.color = Color(255, 255, 255);
+            lighting.intensity = 0.0f;
+            for (const auto& light : lights) {
+                lighting = light->applyLight(
+                    intersectionPoint,
+                    intersectionNormal,
+                    reflectedRay.getOrigin(),
+                    lighting,
+                    primitives
+                );
+            }
+            Color directColor = lighting.color * lighting.intensity * baseColor;
+            Color recReflection = material->computeReflection(
+                reflectedRay, intersectionNormal, intersectionPoint,
+                primitives, lights, depth - 1);
+            reflectedColor = directColor * (1.0f - material->getReflectivity()) +
+                           recReflection * material->getReflectivity();
+        } else {
+            Color baseColor = material->getColorAt(intersectionPoint);
+            Lighting lighting;
+            lighting.color = Color(255, 255, 255);
+            lighting.intensity = 0.0f;
+            for (const auto& light : lights) {
+                lighting = light->applyLight(
+                    intersectionPoint,
+                    intersectionNormal,
+                    reflectedRay.getOrigin(),
+                    lighting,
+                    primitives
+                );
+            }
+            reflectedColor = lighting.color * lighting.intensity * baseColor;
         }
         return reflectedColor * _reflectivity;
     }

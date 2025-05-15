@@ -1,0 +1,64 @@
+// Copyright 2025 <Epitech>
+/*
+** EPITECH PROJECT, 2025
+** B-OOP-400 Raytracer
+** File description:
+** Screen class
+*/
+
+#pragma once
+
+#include <SFML/Graphics.hpp>
+#include <filesystem>
+#include <memory>
+#include <string>
+#include <vector>
+#include "../../includes/Interface/ILight.hpp"
+#include "../base/Camera.hpp"
+#include "../base/Screen.hpp"
+#include "../lights/GroupLights.hpp"
+#include "../math/Math.hpp"
+#include "../primitives/Cylinder.hpp"
+#include "../primitives/Plane.hpp"
+#include "../primitives/PrimitiveGroup.hpp"
+#include "../primitives/Sphere.hpp"
+
+struct Pixel {
+    sf::Uint8 r, g, b;
+};
+
+class Scene {
+   private:
+    Camera _camera;
+    PrimitiveGroup _primitives;
+    std::vector<std::unique_ptr<ILight>> _lights;
+    std::vector<Pixel> _pixelBuffer;
+    std::string _configFilePath;
+    std::filesystem::file_time_type _lastWriteTime;
+
+    void displaySFML(int width, int height, const std::vector<Pixel> &pixels);
+    std::vector<Pixel> renderPixels(int width, int height, int sample);
+    void writePPM(const std::string &filename, int width, int height,
+        const std::vector<Pixel> &pixels);
+
+   public:
+    Scene();
+    ~Scene();
+
+    void setCamera(const Camera &camera);
+    void addPrimitive(std::shared_ptr<IPrimitive> primitive);
+    void addLight(std::unique_ptr<ILight> light);
+
+    void setConfigFilePath(const std::string &path);
+    bool checkConfigModified();
+    void reloadConfig();
+    void updateSFMLImage(sf::Image &image, int width, int height,
+        const std::vector<Pixel> &pixels);
+
+    const Camera &getCamera() const;
+    const PrimitiveGroup &getPrimitives() const;
+    const std::vector<std::unique_ptr<ILight>> &getLights() const;
+
+    void render(
+        bool sfml = false, const std::string &outputFile = "output.ppm");
+};

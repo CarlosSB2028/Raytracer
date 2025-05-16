@@ -17,7 +17,7 @@
 #include <iostream>
 #include <thread>
 
-Scene::Scene() {}
+Scene::Scene(): _renderDone(true), _previewRenderDone(true) {}
 
 Scene::~Scene() {}
 
@@ -83,7 +83,21 @@ void Scene::reloadConfig() {
     }
 
     auto [width, height] = _camera.getResolution();
-    _pixelBuffer = renderPixels(width, height, 4);
+
+    std::thread updateImage ([&]() {
+      while (!_renderDone) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      }
+      renderPixels(width, height, false, 4);
+    });
+    std::thread updatePreview ([&]() {
+      while (!_previewRenderDone) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      }
+      renderPixels(256, 144, true, 4);
+    });
+    updatePreview.detach();
+    updateImage.detach();
 
     std::cout << "Scene reloaded successfully!" << std::endl;
   } catch (const RayTracerException &e) {
@@ -112,18 +126,27 @@ void Scene::render(bool sfml, const std::string &outputFile) {
     _lights.push_back(std::move(defaultLight));
   }
 
-  _pixelBuffer = renderPixels(width, height, 4);
 
-  writePPM(outputFile, width, height, _pixelBuffer);
+  std::thread updatePreview ([&]() {
+    renderPixels(256, 144, true, 4);
+  });
+  updatePreview.detach();
+  std::thread updateImage ([&]() {
+    renderPixels(width, height, false, 4);
+  });
+
   std::cout << "Image saved to " << outputFile << std::endl;
 
+  std::thread sfmlThread;
   if (sfml) {
-    std::thread sfmlThread([&]() { displaySFML(width, height, _pixelBuffer); });
-    sfmlThread.join();
+    sfmlThread = std::thread([&]() { displaySFML(width, height); });
   }
+  updateImage.join();
+  writePPM(outputFile, width, height, _image);
+  sfmlThread.join();
 }
 
-std::vector<Pixel> Scene::renderPixels(int width, int height,
+void Scene::renderPixels(int width, int height, bool isPreview,
                                        int samplesPerPixel = 4) {
   if (width <= 0 || height <= 0) {
     throw RenderingException(
@@ -131,7 +154,13 @@ std::vector<Pixel> Scene::renderPixels(int width, int height,
         std::to_string(height));
   }
 
-  std::vector<Pixel> pixels(width * height);
+  if (isPreview) {
+    _previewRenderDone = false;
+    _previewImage.create(width, height, sf::Color::Black);
+  } else {
+    _renderDone = false;
+    _image.create(width, height, sf::Color::Black);
+  }
 
   unsigned int numThreads = std::thread::hardware_concurrency();
   if (numThreads == 0)
@@ -146,7 +175,7 @@ std::vector<Pixel> Scene::renderPixels(int width, int height,
   std::atomic<int> completedRows(0);
   std::atomic<bool> renderingComplete(false);
 
-  auto renderRows = [this, width, height, samplesPerPixel, &pixels,
+  auto renderRows = [this, width, height, samplesPerPixel, isPreview,
                      &completedRows](int startRow, int endRow) {
     int sampleSide = static_cast<int>(std::sqrt(samplesPerPixel));
 
@@ -170,7 +199,6 @@ std::vector<Pixel> Scene::renderPixels(int width, int height,
             bool enlightened = false;
             Color objColor;
             std::shared_ptr<IMaterial> material = nullptr;
-            //Math::Vector3D normal;
 
             hitData closestHit;
             closestHit.distance = -1;
@@ -259,9 +287,15 @@ std::vector<Pixel> Scene::renderPixels(int width, int height,
           }
         }
 
-        pixels[y * width + x] = {static_cast<sf::Uint8>(r / samplesPerPixel),
-                                 static_cast<sf::Uint8>(g / samplesPerPixel),
-                                 static_cast<sf::Uint8>(b / samplesPerPixel)};
+        if (isPreview) {
+          _previewImage.setPixel(x, y,
+                                 sf::Color(r / samplesPerPixel,
+                                           g / samplesPerPixel,
+                                           b / samplesPerPixel));
+        } else
+          _image.setPixel(x, y, sf::Color(r / samplesPerPixel,
+                                        g / samplesPerPixel,
+                                        b / samplesPerPixel));
       }
       completedRows.fetch_add(1);
     }
@@ -296,67 +330,73 @@ std::vector<Pixel> Scene::renderPixels(int width, int height,
 
   renderingComplete = true;
   progressThread.join();
-
-  return pixels;
+  if (isPreview) {
+    _previewRenderDone = true;
+  } else {
+    _renderDone = true;
+  }
+  return;
 }
 
-void Scene::displaySFML(int width, int height,
-                        const std::vector<Pixel> &pixels) {
+void Scene::displaySFML(int width, int height) {
   std::cout << "Displaying window with SFML..." << std::endl;
 
+  sf::RenderWindow previewWindow(sf::VideoMode(256, 144), "Ray Tracer Preview");
   sf::RenderWindow window(sf::VideoMode(width, height), "Ray Tracer");
-  sf::Image image;
-  image.create(width, height, sf::Color::Black);
-  sf::Texture texture;
-  sf::Sprite sprite;
-
-  updateSFMLImage(image, width, height, pixels);
-  texture.loadFromImage(image);
-  sprite.setTexture(texture);
 
   sf::Clock reloadClock;
-  const float reloadCheckInterval = 1.f;
+  const float reloadCheckInterval = 3.f;
 
-  while (window.isOpen()) {
+  sf::Texture texturePreview;
+  sf::Texture texture;
+  sf::Sprite spritePreview;
+  sf::Sprite sprite;
+
+  while (window.isOpen() && previewWindow.isOpen()) {
     sf::Event event;
+    sf::Event eventPreview;
     while (window.pollEvent(event)) {
       if (event.type == sf::Event::Closed ||
           (event.type == sf::Event::KeyPressed &&
            event.key.code == sf::Keyboard::Escape)) {
         window.close();
+        previewWindow.close();
+      }
+    }
+    while (previewWindow.pollEvent(eventPreview)) {
+      if (eventPreview.type == sf::Event::Closed ||
+          (eventPreview.type == sf::Event::KeyPressed &&
+           eventPreview.key.code == sf::Keyboard::Escape)) {
+        window.close();
+        previewWindow.close();
       }
     }
 
     if (reloadClock.getElapsedTime().asSeconds() >= reloadCheckInterval) {
       reloadClock.restart();
-
       if (checkConfigModified()) {
         reloadConfig();
+        auto [width, height] = _camera.getResolution();
         window.create(sf::VideoMode(width, height), "Ray Tracer");
-        updateSFMLImage(image, width, height, _pixelBuffer);
-        texture.loadFromImage(image);
-        sprite.setTexture(texture);
+        previewWindow.create(sf::VideoMode(256, 144), "Ray Tracer Preview");
       }
     }
 
+    texturePreview.loadFromImage(_previewImage);
+    texture.loadFromImage(_image);
+    spritePreview.setTexture(texturePreview);
+    sprite.setTexture(texture);
+    previewWindow.clear();
     window.clear();
+    previewWindow.draw(spritePreview);
     window.draw(sprite);
+    previewWindow.display();
     window.display();
   }
 }
 
-void Scene::updateSFMLImage(sf::Image &image, int width, int height,
-                            const std::vector<Pixel> &pixels) {
-  for (int y = 0; y < height; y++) {
-    for (int x = 0; x < width; x++) {
-      const auto &pixel = pixels[y * width + x];
-      image.setPixel(x, y, sf::Color(pixel.r, pixel.g, pixel.b));
-    }
-  }
-}
-
 void Scene::writePPM(const std::string &filename, int width, int height,
-                     const std::vector<Pixel> &pixels) {
+                     const sf::Image &pixels) {
   std::ofstream file(filename);
   if (!file.is_open()) {
     throw FileException("Could not open file " + filename + " for writing");
@@ -368,7 +408,7 @@ void Scene::writePPM(const std::string &filename, int width, int height,
 
   for (int y = 0; y < height; y++) {
     for (int x = 0; x < width; x++) {
-      const auto &pixel = pixels[y * width + x];
+      const auto &pixel = pixels.getPixel(x, y);
       file << static_cast<int>(pixel.r) << " " << static_cast<int>(pixel.g)
            << " " << static_cast<int>(pixel.b) << " ";
 

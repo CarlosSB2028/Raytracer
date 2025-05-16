@@ -35,9 +35,12 @@ class Scene {
     std::string _configFilePath;
     std::filesystem::file_time_type _lastWriteTime;
     sf::Image _image;
+    sf::Image _previewImage;
+    bool _previewRenderDone;
+    bool _renderDone;
 
-    void displaySFML(int width, int height, const sf::Image &pixels);
-    void renderPixels(int width, int height, int sample);
+    void displaySFML(int width, int height);
+    void renderPixels(int width, int height, bool isPreview, int sample);
     void writePPM(const std::string &filename, int width, int height,
         const sf::Image &pixels);
 
@@ -52,8 +55,8 @@ class Scene {
     void setConfigFilePath(const std::string &path);
     bool checkConfigModified();
     void reloadConfig();
-    void updateSFMLImage(sf::Image &image, int width, int height,
-        const sf::Image &pixels);
+    // void updateSFMLImage(sf::Image &image, int width, int height,
+    //     const sf::Image &pixels);
 
     const Camera &getCamera() const;
     const PrimitiveGroup &getPrimitives() const;

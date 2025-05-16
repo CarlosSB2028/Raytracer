@@ -47,6 +47,7 @@ RAY_SRCS = $(SRC_DIR)/main.cpp \
 		   $(SRC_DIR)/$(MATERIALS_DIR)/ChessboardMaterial.cpp \
 		   $(SRC_DIR)/$(MATERIALS_DIR)/RefractiveMaterial.cpp \
 		   $(SRC_DIR)/$(MATERIALS_DIR)/PerlinNoiseMaterial.cpp \
+		   $(SRC_DIR)/$(MATERIALS_DIR)/TextureMaterial.cpp \
 		   $(SRC_DIR)/$(LIGHTS_DIR)/AmbientLight.cpp \
 		   $(SRC_DIR)/$(LIGHTS_DIR)/PointLight.cpp \
 		   $(SRC_DIR)/$(LIGHTS_DIR)/DirectionalLight.cpp \

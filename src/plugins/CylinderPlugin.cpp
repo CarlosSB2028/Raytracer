@@ -12,6 +12,7 @@
 #include "../materials/TransparentMaterial.hpp"
 #include "../materials/RefractiveMaterial.hpp"
 #include "../materials/PerlinNoiseMaterial.hpp"
+#include "../materials/TextureMaterial.hpp"
 #include "../factories/PrimitiveFactory.hpp"
 #include <iostream>
 #include "../Exceptions/RayTracerException.hpp"
@@ -114,6 +115,10 @@ if (setting.exists("material")) {
 
         material =
             std::make_shared<PerlinNoiseMaterial>(color1, color2, scale, turbulence);
+      } else if (materialType == "texture") {
+        const libconfig::Setting &texturePath = setting["texturePath"];
+        std::string path = texturePath.c_str();
+        material = std::make_shared<TextureMaterial>(path);
       } else {
         std::cerr << "Unknown material type: " << materialType << std::endl;
         material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));

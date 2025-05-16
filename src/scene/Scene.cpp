@@ -211,6 +211,8 @@ std::vector<Pixel> Scene::renderPixels(int width, int height,
                   objColor = material->getColorAt(closestHit.intersection);
                 } else if (material->getType() == IMaterial::PERLIN_NOISE) {
                   objColor = material->getColorAt(closestHit.intersection);
+                } else if (material->getType() == IMaterial::TEXTURE_FILE) {
+                  objColor = material->getColorAt(closestHit.intersection);
                 } else {
                   objColor = material->getColor();
                 }

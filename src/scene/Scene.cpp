@@ -93,19 +93,12 @@ void Scene::reloadConfig() {
 
         auto [width, height] = _camera.getResolution();
 
-        std::thread updateImage([&]() {
+        std::thread updateImage([this, width, height]() {
             while (!_renderDone) {
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
             renderPixels(width, height, false, 4);
         });
-        std::thread updatePreview([&]() {
-            while (!_previewRenderDone) {
-                std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            }
-            renderPixels(256, 144, true, 4);
-        });
-        updatePreview.detach();
         updateImage.detach();
 
         std::cout << "Scene reloaded successfully!" << std::endl;

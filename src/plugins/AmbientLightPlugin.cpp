@@ -15,9 +15,10 @@ std::unique_ptr<ILight> createAmbientLight(const libconfig::Setting &setting) {
         auto light = std::make_unique<AmbientLight>();
 
         if (setting.exists("intensity")) {
-            double intensity = setting["intensity"];
+            double intensity = static_cast<double>(setting["intensity"]);
             light->setIntensity(static_cast<float>(intensity));
         } else {
+            std::cerr << "No intensity found, setting to 0.0" << std::endl;
             light->setIntensity(0.0f);
         }
 

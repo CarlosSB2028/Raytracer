@@ -111,12 +111,20 @@ void Parser::parseLights(const libconfig::Setting &light) {
     for (const auto &lightType : registeredTypes) {
         std::string listName = lightType;
         if (light.exists(listName)) {
-            const libconfig::Setting &typeList = light[listName];
-            for (int i = 0; i < typeList.getLength(); i++) {
-                auto lightObj =
-                    lightFactory.createLight(lightType, typeList[i]);
+            const libconfig::Setting &typeEntry = light[listName];
+
+            if (lightType == "ambient" && typeEntry.isGroup()) {
+                auto lightObj = lightFactory.createLight(lightType, typeEntry);
                 if (lightObj) {
                     _lights.push_back(std::move(lightObj));
+                }
+            } else if (typeEntry.isList()) {
+                for (int i = 0; i < typeEntry.getLength(); i++) {
+                    auto lightObj =
+                        lightFactory.createLight(lightType, typeEntry[i]);
+                    if (lightObj) {
+                        _lights.push_back(std::move(lightObj));
+                    }
                 }
             }
         }

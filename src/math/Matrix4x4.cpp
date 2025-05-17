@@ -60,10 +60,8 @@ Matrix4x4 Matrix4x4::Shear(double xy, double xz, double yx, double yz, double zx
   return mat;
 }
 
-Matrix4x4 Matrix4x4::applyTransformations(double sx, double sy, double sz,double rx, double ry, double rz,
-                                          double tx, double ty, double tz, double xy, double xz, double yx,
-                                          double yz, double zx, double zy) {
-  return Translation(tx, ty, tz) * Rotation(rx, ry, rz) * Scaling(sx, sy, sz) * Shear(xy, xz, yx, yz, zx, zy);
+Matrix4x4 Matrix4x4::applyTransformations(double sx, double sy, double sz, double rx, double ry, double rz, double tx, double ty, double tz, double xy, double xz, double yx, double yz, double zx, double zy) {
+    return Translation(tx, ty, tz) * Rotation(rx, ry, rz) * Scaling(sx, sy, sz) * Shear(xy, xz, yx, yz, zx, zy);
 }
 
 // Transformation d'un point
@@ -96,10 +94,10 @@ Matrix4x4 Matrix4x4::operator*(const Matrix4x4& other) const {
     Matrix4x4 result;
     for (int i = 0; i < 4; ++i) {
         for (int j = 0; j < 4; ++j) {
-            result.m[i][j] = m[i][0] * other.m[0][j] +
-                             m[i][1] * other.m[1][j] +
-                             m[i][2] * other.m[2][j] +
-                             m[i][3] * other.m[3][j];
+            result.m[i][j] = 0.0;
+            for (int k = 0; k < 4; ++k) {
+                result.m[i][j] += m[i][k] * other.m[k][j];
+            }
         }
     }
     return result;

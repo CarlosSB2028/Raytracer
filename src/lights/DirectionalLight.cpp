@@ -6,6 +6,7 @@
 */
 
 #include "./DirectionalLight.hpp"
+#include "../../includes/Interface/IMaterial.hpp"
 #include <cassert>
 #include <iostream>
 
@@ -100,7 +101,10 @@ Lighting DirectionalLight::applyPhongLighting(const Math::Point3D &point,
     for (const auto &primitive : primitives) {
         closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.00001f) {
-            return baseColor;
+            if (primitive->getMaterial()->getType() != TRANSPARENT &&
+                primitive->getMaterial()->getType() != REFRACTIVE) {
+                return baseColor;
+            }
         }
     }
 
@@ -170,7 +174,11 @@ Lighting DirectionalLight::applyLight(const Math::Point3D &point,
     for (const auto &primitive : primitives) {
         closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.1) {
-            return color;
+            // Ignore les objets transparents pour le calcul des ombres
+            if (primitive->getMaterial()->getType() != TRANSPARENT && 
+                primitive->getMaterial()->getType() != REFRACTIVE) {
+                return color;
+            }
         }
     }
     Lighting result;

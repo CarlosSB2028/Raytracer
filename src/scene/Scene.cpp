@@ -211,16 +211,16 @@ void Scene::renderPixels(int width, int height, bool isPreview,
                    hitResult.distance < closestHit.distance)) {
                 closestHit = hitResult;
                 material = prim->getMaterial();
-                if (material->getType() == IMaterial::FLAT_COLOR) {
+                if (material->getType() == FLAT_COLOR) {
                   objColor = material->getColor();
-                } else if (material->getType() == IMaterial::MIRROR) {
+                } else if (material->getType() == MIRROR) {
                   objColor = material->getColor();
                   Color reflectionColor = material->computeReflection(
                       ray, closestHit.normal, closestHit.intersection, primitives,
                       _lights, 5);
                   float reflectivity = material->getReflectivity();
                   objColor = objColor * (1.0f - reflectivity) + reflectionColor;
-                } else if (material->getType() == IMaterial::TRANSPARENT) {
+                } else if (material->getType() == TRANSPARENT) {
                   objColor = material->getColor();
                   Color transparentColor = material->computeRefraction(
                       ray, closestHit.normal, closestHit.intersection, primitives,
@@ -228,16 +228,18 @@ void Scene::renderPixels(int width, int height, bool isPreview,
                   float transparency = material->getTransparency();
                   objColor =
                       objColor * (1.0f - transparency) + transparentColor;
-                } else if (material->getType() == IMaterial::REFRACTIVE) {
+                } else if (material->getType() == REFRACTIVE) {
                   objColor = material->getColor();
                   Color refractiveColor = material->computeRefraction(
                       ray, closestHit.normal, closestHit.intersection, primitives,
                       _lights, 5);
                   float transparency = material->getTransparency();
                   objColor = objColor * (1.0f - transparency) + refractiveColor;
-                } else if (material->getType() == IMaterial::CHESSBOARD) {
+                } else if (material->getType() == CHESSBOARD) {
                   objColor = material->getColorAt(closestHit.intersection);
-                } else if (material->getType() == IMaterial::PERLIN_NOISE) {
+                } else if (material->getType() == PERLIN_NOISE) {
+                  objColor = material->getColorAt(closestHit.intersection);
+                } else if (material->getType() == TEXTURE_FILE) {
                   objColor = material->getColorAt(closestHit.intersection);
                 } else {
                   objColor = material->getColor();

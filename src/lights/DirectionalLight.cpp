@@ -6,6 +6,7 @@
 */
 
 #include "./DirectionalLight.hpp"
+#include "../../includes/Interface/IMaterial.hpp"
 #include <cassert>
 #include <iostream>
 
@@ -85,6 +86,11 @@ Lighting DirectionalLight::applyPhongLighting(const Math::Point3D &point,
     const Math::Vector3D &normal, const Math::Point3D &viewPos,
     Lighting &baseColor,
     const std::vector<std::shared_ptr<IPrimitive>> &primitives) const {
+    if (baseColor.color.r == 0 && baseColor.color.g == 0 &&
+        baseColor.color.b == 0) {
+        baseColor.color = _color;
+    }
+
     Math::Vector3D lightDir = _direction.normalized();
     lightDir = -lightDir;
     double bias = 0.00001;
@@ -100,7 +106,10 @@ Lighting DirectionalLight::applyPhongLighting(const Math::Point3D &point,
     for (const auto &primitive : primitives) {
         closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.00001f) {
-            return baseColor;
+            if (primitive->getMaterial()->getType() != TRANSPARENT &&
+                primitive->getMaterial()->getType() != REFRACTIVE) {
+                return baseColor;
+            }
         }
     }
 
@@ -170,7 +179,11 @@ Lighting DirectionalLight::applyLight(const Math::Point3D &point,
     for (const auto &primitive : primitives) {
         closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.1) {
-            return color;
+            // Ignore les objets transparents pour le calcul des ombres
+            if (primitive->getMaterial()->getType() != TRANSPARENT && 
+                primitive->getMaterial()->getType() != REFRACTIVE) {
+                return color;
+            }
         }
     }
     Lighting result;

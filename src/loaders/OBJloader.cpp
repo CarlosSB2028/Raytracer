@@ -15,14 +15,12 @@
 
 bool isValidTriangle(
     const Math::Point3D &v0, const Math::Point3D &v1, const Math::Point3D &v2) {
-    // Check if any vertices are the same
     if ((v0.x == v1.x && v0.y == v1.y && v0.z == v1.z) ||
         (v0.x == v2.x && v0.y == v2.y && v0.z == v2.z) ||
         (v1.x == v2.x && v1.y == v2.y && v1.z == v2.z)) {
         return false;
     }
 
-    // Check if the triangle has area (not collinear)
     Math::Vector3D edge1 = v1 - v0;
     Math::Vector3D edge2 = v2 - v0;
     Math::Vector3D cross = edge1.cross(edge2);
@@ -77,7 +75,6 @@ std::shared_ptr<Mesh> ObjLoader::loadObjFile(
                           << " " << v3 << std::endl;
             }
         }
-        // Ignore other OBJ elements
     }
 
     std::cout << "Loaded OBJ with " << vertices.size() - 1 << " vertices"

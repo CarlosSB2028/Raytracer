@@ -24,7 +24,6 @@
 #include "../math/Math.hpp"
 #include "../primitives/Cone.hpp"
 #include "../primitives/Cylinder.hpp"
-#include "../primitives/LimitedCylinder.hpp"
 #include "../primitives/Plane.hpp"
 #include "../primitives/PrimitiveGroup.hpp"
 #include "../primitives/Sphere.hpp"
@@ -54,7 +53,7 @@ class Parser {
     void parseSpheres(const libconfig::Setting &sphList);
     void parsePlanes(const libconfig::Setting &planeList);
     void parseCylinders(const libconfig::Setting &cylList);
-    void parseLimitedCylinders(const libconfig::Setting &cylList);
+    void parses(const libconfig::Setting &cylList);
     void parseCones(const libconfig::Setting &coneList);
     void parseLights(const libconfig::Setting &light);
     void parseAmbientLight(const libconfig::Setting &ambient);

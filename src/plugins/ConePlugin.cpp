@@ -5,19 +5,17 @@
 ** ConePlugin
 */
 
-#include "../primitives/Cone.hpp"
-#include "../base/FlatColorMaterial.hpp"
-#include "../materials/MirrorMaterial.hpp"
-#include "../materials/ChessboardMaterial.hpp"
-#include "../materials/TransparentMaterial.hpp"
-#include "../materials/RefractiveMaterial.hpp"
-#include "../materials/PerlinNoiseMaterial.hpp"
-#include "../factories/PrimitiveFactory.hpp"
 #include <iostream>
 #include "../Exceptions/RayTracerException.hpp"
 #include "../base/FlatColorMaterial.hpp"
 #include "../factories/PrimitiveFactory.hpp"
+#include "../materials/ChessboardMaterial.hpp"
 #include "../materials/MirrorMaterial.hpp"
+#include "../materials/PerlinNoiseMaterial.hpp"
+#include "../materials/RefractiveMaterial.hpp"
+#include "../materials/TextureMaterial.hpp"
+#include "../materials/TransparentMaterial.hpp"
+#include "../math/Matrix4x4.hpp"
 #include "../primitives/Cone.hpp"
 
 std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
@@ -48,94 +46,143 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
         }
 
         if (setting.exists("angle")) {
-            angle = (double)((int)setting["angle"]);
+            angle = static_cast<double>((int)setting["angle"]);
         } else {
             throw SettingNotFoundException((setting.getPath() + ".angle"));
         }
 
         if (setting.exists("height")) {
-            height = (double)((int)setting["height"]);
+            height = static_cast<double>((int)setting["height"]);
         } else {
-            height = std::numeric_limits<double>::infinity();
+            height = 0.0;
         }
 
         std::shared_ptr<IMaterial> material;
 
-    if (setting.exists("material")) {
-      std::string materialType = setting["material"].c_str();
-      if (materialType == "mirror") {
-        material = std::make_shared<MirrorMaterial>();
-      } else if (materialType == "chessboard") {
-        const libconfig::Setting &col1 = setting["color1"];
-        int r1 = col1["r"];
-        int g1 = col1["g"];
-        int b1 = col1["b"];
-        Color color1(r1, g1, b1);
+        if (setting.exists("material")) {
+            std::string matType = setting["material"].c_str();
 
-        const libconfig::Setting &col2 = setting["color2"];
-        int r2 = col2["r"];
-        int g2 = col2["g"];
-        int b2 = col2["b"];
-        Color color2(r2, g2, b2);
+            if (matType == "mirror") {
+                material = std::make_shared<MirrorMaterial>();
+            } else if (matType == "chessboard") {
+                const libconfig::Setting &col1 = setting["color1"];
+                Color color1(col1["r"], col1["g"], col1["b"]);
 
-        material = std::make_shared<ChessboardMaterial>(color1, color2);
-      } else if (materialType == "transparent") {
-        const libconfig::Setting &col = setting["color"];
-        int r = col["r"];
-        int g = col["g"];
-        int b = col["b"];
-        Color color(r, g, b);
-        float refractionIndex = setting["refractionIndex"];
-        material = std::make_shared<TransparentMaterial>(color, refractionIndex);
-      } else if (materialType == "refractive") {
-        const libconfig::Setting &col = setting["color"];
-        int r = col["r"];
-        int g = col["g"];
-        int b = col["b"];
-        Color color(r, g, b);
-        float refractionIndex = setting["refractionIndex"];
-        material = std::make_shared<RefractiveMaterial>(color, refractionIndex);
-      } else if (materialType == "perlin") {
-        const libconfig::Setting &col1 = setting["color1"];
-        int r1 = col1["r"];
-        int g1 = col1["g"];
-        int b1 = col1["b"];
-        Color color1(r1, g1, b1);
+                const libconfig::Setting &col2 = setting["color2"];
+                Color color2(col2["r"], col2["g"], col2["b"]);
 
-        const libconfig::Setting &col2 = setting["color2"];
-        int r2 = col2["r"];
-        int g2 = col2["g"];
-        int b2 = col2["b"];
-        Color color2(r2, g2, b2);
+                material = std::make_shared<ChessboardMaterial>(color1, color2);
+            } else if (matType == "transparent") {
+                const libconfig::Setting &col = setting["color"];
+                Color color(col["r"], col["g"], col["b"]);
+                float refractionIndex = setting["refractionIndex"];
+                material = std::make_shared<TransparentMaterial>(
+                    color, refractionIndex);
+            } else if (matType == "refractive") {
+                const libconfig::Setting &col = setting["color"];
+                Color color(col["r"], col["g"], col["b"]);
+                float refractionIndex = setting["refractionIndex"];
+                material = std::make_shared<RefractiveMaterial>(
+                    color, refractionIndex);
+            } else if (matType == "perlin") {
+                const libconfig::Setting &col1 = setting["color1"];
+                Color color1(col1["r"], col1["g"], col1["b"]);
 
-        float scale = setting["scale"];
-        float turbulence = setting["turbulence"];
+                const libconfig::Setting &col2 = setting["color2"];
+                Color color2(col2["r"], col2["g"], col2["b"]);
 
-        material =
-            std::make_shared<PerlinNoiseMaterial>(color1, color2, scale, turbulence);
-      } else {
-        std::cerr << "Unknown material type: " << materialType << std::endl;
-        material = std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
-      }
-    } else if (setting.exists("color")) {
+                float scale = setting["scale"];
+                float turbulence = setting["turbulence"];
+
+                material = std::make_shared<PerlinNoiseMaterial>(
+                    color1, color2, scale, turbulence);
+            } else if (matType == "texture") {
+                const libconfig::Setting &texturePath = setting["texturePath"];
+                std::string path = texturePath.c_str();
+                material = std::make_shared<TextureMaterial>(path);
+            } else {
+                std::cerr << "Unknown material type: " << matType << std::endl;
+                material =
+                    std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
+            }
+        } else if (setting.exists("color")) {
             const libconfig::Setting &col = setting["color"];
-            int r = col["r"];
-            int g = col["g"];
-            int b = col["b"];
-            material = std::make_shared<FlatColorMaterial>(Color(r, g, b));
+            material = std::make_shared<FlatColorMaterial>(
+                Color(col["r"], col["g"], col["b"]));
         } else {
             material =
                 std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
         }
 
+        Math::Matrix4x4 transform = Math::Matrix4x4::Identity();
+        if (setting.exists("transform")) {
+            const libconfig::Setting &t = setting["transform"];
+            
+            auto getValue = [&](const libconfig::Setting &parent,
+                                const std::string &key,
+                                double defaultValue) -> double {
+                if (parent.exists(key)) {
+                    try {
+                        if (parent[key].getType() ==
+                            libconfig::Setting::TypeInt) {
+                            return static_cast<double>(
+                                static_cast<int>(parent[key]));
+                        } else if (parent[key].getType() ==
+                                   libconfig::Setting::TypeFloat) {
+                            return static_cast<double>(parent[key]);
+                        }
+                    } catch (const libconfig::SettingTypeException &) {
+                        std::cerr << "Type error in transform setting: "
+                                  << parent.getPath() << "." << key
+                                  << std::endl;
+                    }
+                }
+                return defaultValue;
+            };
+        
+            double sx = t.exists("scale") ? getValue(t["scale"], "x", 1.0) : 1.0;
+            double sy = t.exists("scale") ? getValue(t["scale"], "y", 1.0) : 1.0;
+            double sz = t.exists("scale") ? getValue(t["scale"], "z", 1.0) : 1.0;
+        
+            double rx = t.exists("rotation") ? getValue(t["rotation"], "x", 0.0) : 0.0;
+            double ry = t.exists("rotation") ? getValue(t["rotation"], "y", 0.0) : 0.0;
+            double rz = t.exists("rotation") ? getValue(t["rotation"], "z", 0.0) : 0.0;
+        
+            double tx = t.exists("translation") ? getValue(t["translation"], "x", 0.0) : 0.0;
+            double ty = t.exists("translation") ? getValue(t["translation"], "y", 0.0) : 0.0;
+            double tz = t.exists("translation") ? getValue(t["translation"], "z", 0.0) : 0.0;
+        
+            double xy = t.exists("shear") ? getValue(t["shear"], "xy", 0.0) : 0.0;
+            double xz = t.exists("shear") ? getValue(t["shear"], "xz", 0.0) : 0.0;
+            double yx = t.exists("shear") ? getValue(t["shear"], "yx", 0.0) : 0.0;
+            double yz = t.exists("shear") ? getValue(t["shear"], "yz", 0.0) : 0.0;
+            double zx = t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
+            double zy = t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
+        
+            Math::Matrix4x4 to_origin = Math::Matrix4x4::Translation(-apex.x, -apex.y, -apex.z);
+            Math::Matrix4x4 transform_matrix = Math::Matrix4x4::applyTransformations(
+                sx, sy, sz, rx, ry, rz, 0, 0, 0, xy, xz, yx, yz, zx, zy
+            );
+            Math::Matrix4x4 back = Math::Matrix4x4::Translation(apex.x, apex.y, apex.z);
+
+            Math::Matrix4x4 local_transform = back * transform_matrix * to_origin;
+
+            apex = local_transform.transformPoint(apex);
+            axis = local_transform.transformVector(axis).normalized();
+
+            Math::Matrix4x4 translation = Math::Matrix4x4::Translation(tx, ty, tz);
+            apex = translation.transformPoint(apex);
+
+            angle = atan(tan(angle * M_PI / 180.0) * sx) * 180.0 / M_PI;
+        }
+
         return std::make_shared<Cone>(apex, axis, angle, material, height);
     } catch (const libconfig::SettingNotFoundException &e) {
-        std::cerr << "Missing setting in sphere config: " << e.getPath()
+        std::cerr << "Missing setting in cone config: " << e.getPath()
                   << std::endl;
         throw SettingNotFoundException(e);
     } catch (const libconfig::SettingTypeException &e) {
-        std::cerr << "Type error in sphere config: " << e.getPath()
-                  << std::endl;
+        std::cerr << "Type error in cone config: " << e.getPath() << std::endl;
         throw SettingTypeException(e);
     }
 }

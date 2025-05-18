@@ -14,12 +14,12 @@
 
 class Camera {
    private:
-    Math::Point3D origin;     // Camera position
-    Math::Vector3D rotation;  // Camera rotation (pitch, yaw, roll)
-    Rectangle3D screen;       // Screen rectangle
-    int fov;                  // Field of view
-    int resolutionWidth;      // Screen resolution width
-    int resolutionHeight;     // Screen resolution height
+    Math::Point3D origin;
+    Math::Vector3D rotation;
+    Rectangle3D screen;
+    int fov;
+    int resolutionWidth;
+    int resolutionHeight;
 
    public:
     Camera();

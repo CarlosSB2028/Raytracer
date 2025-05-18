@@ -1,0 +1,249 @@
+classDiagram
+direction TB
+	namespace Math {
+        class Vector3D {
+	        +x,y,z: double
+	        +length() double
+	        +normalized() Vector3D
+	        +dot() double
+        }
+
+        class Point3D {
+	        +x,y,z: double
+	        +distance_to() double
+        }
+
+        class Ray {
+	        +origin: Point3D
+	        +direction: Vector3D
+	        +at() Point3D
+        }
+
+        class Matrix4x4 {
+	        +m[4][4]: double
+	        +transformPoint() Point3D
+	        +inverse() Matrix4x4
+        }
+
+	}
+    class IException {
+	    +what() const char*
+	    +getType() std::string
+	    +getMessage() std::string
+    }
+
+    class IPrimitive {
+	    +hits(Math::Ray) hitData
+	    +getMaterial() std::shared_ptr~IMaterial~
+    }
+
+    class IMaterial {
+	    +getColor() Color
+	    +getType() MaterialType
+	    +getReflectivity() float
+	    +computeReflection() Color
+    }
+
+    class ILight {
+	    +applyLight() Lighting
+	    +clone() std::unique_ptr~ILight~
+    }
+
+    class RayTracerException {
+	    -message_: std::string
+	    +getFormattedMessage() std::string
+    }
+
+    class ConfigException {
+	    +getPath() std::string
+    }
+
+    class SettingNotFoundException {
+    }
+
+    class SettingTypeException {
+    }
+
+    class ParserException {
+    }
+
+    class PluginException {
+    }
+
+    class RenderingException {
+    }
+
+    class Sphere {
+	    -center: Math::Vector3D
+	    -radius: double
+    }
+
+    class Plane {
+	    -origin: Math::Point3D
+	    -normal: Math::Vector3D
+    }
+
+    class Cylinder {
+	    -base: Math::Point3D
+	    -axis: Math::Vector3D
+	    -radius: double
+    }
+
+    class Cone {
+	    -apex: Math::Point3D
+	    -axis: Math::Vector3D
+	    -angle: double
+    }
+
+    class Triangle {
+	    -v0,v1,v2: Math::Point3D
+	    -normal: Math::Vector3D
+    }
+
+    class Mesh {
+	    -triangles: PrimitiveGroup
+	    +addTriangle()
+    }
+
+    class Fractal {
+	    -maxIterations: int
+	    +distance() double
+    }
+
+    class Mandelbulb {
+	    -power: double
+	    +distance() override
+    }
+
+    class PrimitiveGroup {
+	    -primitives: std::vector~IPrimitive~
+	    +add()
+    }
+
+    class FlatColorMaterial {
+	    -color: Color
+    }
+
+    class MirrorMaterial {
+	    -reflectivity: float
+    }
+
+    class ChessboardMaterial {
+	    -color1,color2: Color
+	    -scale: float
+    }
+
+    class PerlinNoiseMaterial {
+	    -permutation: std::array~int,512~
+	    +noise() float
+    }
+
+    class RefractiveMaterial {
+	    -refractionIndex: float
+    }
+
+    class TextureMaterial {
+	    -texture: sf::Image
+    }
+
+    class TransparentMaterial {
+	    -transparency: float
+    }
+
+    class AmbientLight {
+	    -lighting: Lighting
+    }
+
+    class DirectionalLight {
+	    -direction: Math::Vector3D
+    }
+
+    class PointLight {
+	    -position: Math::Point3D
+	    -reach: float
+    }
+
+    class Lighting {
+	    +color: Color
+	    +intensity: float
+    }
+
+    class Camera {
+	    -origin: Math::Point3D
+	    -fov: int
+	    +ray() Math::Ray
+    }
+
+    class Rectangle3D {
+	    -origin: Math::Point3D
+	    -bottom_side: Math::Vector3D
+    }
+
+    class Screen {
+	    -resolution: std::pair~int,int~
+    }
+
+    class Scene {
+	    -primitives: PrimitiveGroup
+	    -lights: std::vector~ILight~
+	    +render()
+    }
+
+    class SceneBuilder {
+	    -scene: std::unique_ptr~Scene~
+	    +buildFromParser()
+    }
+
+    class Parser {
+	    -cfg: libconfig::Config
+	    +parse()
+    }
+
+    class LightFactory {
+	    -factories: std::map~string,CreateFunc~
+    }
+
+    class PrimitiveFactory {
+	    -factories: std::map~string,CreateFunc~
+    }
+
+	<<interface>> IException
+	<<interface>> IPrimitive
+	<<interface>> IMaterial
+	<<interface>> ILight
+	<<abstract>> Fractal
+
+    RayTracerException <|-- ConfigException
+    ConfigException <|-- SettingNotFoundException
+    ConfigException <|-- SettingTypeException
+    RayTracerException <|-- ParserException
+    RayTracerException <|-- PluginException
+    RayTracerException <|-- RenderingException
+    IPrimitive <|-- Sphere
+    IPrimitive <|-- Plane
+    IPrimitive <|-- Cylinder
+    IPrimitive <|-- Cone
+    IPrimitive <|-- Triangle
+    IPrimitive <|-- Mesh
+    IPrimitive <|-- Fractal
+    Fractal <|-- Mandelbulb
+    IPrimitive <|-- PrimitiveGroup
+    IMaterial <|-- FlatColorMaterial
+    IMaterial <|-- MirrorMaterial
+    IMaterial <|-- ChessboardMaterial
+    IMaterial <|-- PerlinNoiseMaterial
+    IMaterial <|-- RefractiveMaterial
+    IMaterial <|-- TextureMaterial
+    IMaterial <|-- TransparentMaterial
+    ILight <|-- AmbientLight
+    ILight <|-- DirectionalLight
+    ILight <|-- PointLight
+    Parser -- SceneBuilder
+    SceneBuilder -- Scene
+    PrimitiveFactory -- IPrimitive
+    Lighting --|> ILight
+    LightFactory -- ILight
+    Camera -- Scene
+    Screen -- Scene
+    Rectangle3D -- Scene
+

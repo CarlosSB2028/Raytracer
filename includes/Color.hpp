@@ -23,13 +23,11 @@ class Color {
         b = other.b;
         return *this;
     }
-    // Overload the + operator for color addition
     Color operator+(const Color &other) const {
         return Color(r + other.r, g + other.g, b + other.b);
     }
 
-    // Overload the * operator for color multiplication
-    Color operator*(float scalar) const {  // scalar between 0 and 1
+    Color operator*(float scalar) const {
         return Color(static_cast<int>(r * scalar), static_cast<int>(g * scalar),
             static_cast<int>(b * scalar));
     }

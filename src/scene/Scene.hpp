@@ -55,8 +55,6 @@ class Scene {
     void setConfigFilePath(const std::string &path);
     bool checkConfigModified();
     void reloadConfig();
-    // void updateSFMLImage(sf::Image &image, int width, int height,
-    //     const sf::Image &pixels);
 
     const Camera &getCamera() const;
     const PrimitiveGroup &getPrimitives() const;

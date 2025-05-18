@@ -93,13 +93,12 @@ Lighting PointLight::applyPhongLighting(const Math::Point3D &point,
     Lighting &baseColor,
     const std::vector<std::shared_ptr<IPrimitive>> &primitives) const {
     if (point == _position) {
-        return baseColor;  // No light if the point is the same as the light
-                           // position
+        return baseColor;
     }
     Math::Vector3D lightDir = Math::Vector3D(
         _position.x - point.x, _position.y - point.y, _position.z - point.z)
                                   .normalized();
-    const double bias = 0.001;  // Small offset to prevent self-intersection
+    const double bias = 0.001;
     Math::Vector3D viewDir = (viewPos - point).normalized();
     double cosTheta = normal.dot(lightDir);
     Math::Vector3D reflectDir =
@@ -113,8 +112,7 @@ Lighting PointLight::applyPhongLighting(const Math::Point3D &point,
     for (const auto &primitive : primitives) {
         closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.00001f) {
-            return baseColor;  // Return the original color if the light is
-                               // blocked
+            return baseColor;
         }
     }
 
@@ -179,11 +177,10 @@ Lighting PointLight::applyLight(const Math::Point3D &point,
     const Math::Vector3D &normal, const Math::Point3D &viewPos, Lighting color,
     const std::vector<std::shared_ptr<IPrimitive>> &primitives) const {
     if (_intensity <= 0.0f) {
-        return color;  // No light if intensity is zero
+        return color;
     }
     if (point == _position) {
-        return color;  // No light if the point is the same as the light
-                       // position
+        return color;
     }
     if (_shininess != 0.0f && _specularCoeff != 0.0f && _diffuseCoeff != 0.0f) {
         return applyPhongLighting(point, normal, viewPos, color, primitives);
@@ -191,14 +188,14 @@ Lighting PointLight::applyLight(const Math::Point3D &point,
     Math::Vector3D lightDir = Math::Vector3D(
         _position.x - point.x, _position.y - point.y, _position.z - point.z)
                                   .normalized();
-    const double bias = 0.001;  // Small offset to prevent self-intersection
+    const double bias = 0.001;
     Math::Point3D shadowRayOrigin = point + lightDir * bias;
     Math::Ray shadowRay(shadowRayOrigin, lightDir);
 
     for (const auto &primitive : primitives) {
         hitData closestHit = primitive->hits(shadowRay);
         if (closestHit.distance > 0.1) {
-            return color;  // Return the original color if the light is blocked
+            return color;
         }
     }
 

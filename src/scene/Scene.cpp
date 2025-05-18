@@ -201,7 +201,7 @@ void Scene::renderPixels(
                         Math::Ray ray = _camera.ray(u, v);
 
                         Lighting closestColor;
-                        closestColor.color = Color(255, 255, 255);
+                        closestColor.color = Color(0, 0, 0);
                         closestColor.intensity = 0.0f;
 
                         Lighting ambientLight = {Color(0, 0, 0), 0.0f};

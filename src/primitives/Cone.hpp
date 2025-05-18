@@ -26,8 +26,8 @@ class Cone : public IPrimitive {
     Math::Point3D m_apex;
     Math::Vector3D m_axis;
     double m_angle;
-    double m_angle_cos_sq;  // Pré-calcul pour optimisation
-    double m_height;        // Hauteur maximale
+    double m_angle_cos_sq;
+    double m_height;
     std::shared_ptr<IMaterial> m_material;
 };
 

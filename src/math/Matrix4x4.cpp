@@ -64,25 +64,21 @@ Matrix4x4 Matrix4x4::applyTransformations(double sx, double sy, double sz, doubl
     return Translation(tx, ty, tz) * Rotation(rx, ry, rz) * Scaling(sx, sy, sz) * Shear(xy, xz, yx, yz, zx, zy);
 }
 
-// Transformation d'un point
 Point3D Matrix4x4::transformPoint(const Point3D& p) const {
     return {m[0][0] * p.x + m[0][1] * p.y + m[0][2] * p.z + m[0][3],
             m[1][0] * p.x + m[1][1] * p.y + m[1][2] * p.z + m[1][3],
             m[2][0] * p.x + m[2][1] * p.y + m[2][2] * p.z + m[2][3]};
 }
 
-// Transformation d'un vecteur
 Vector3D Matrix4x4::transformVector(const Vector3D& v) const {
     return {m[0][0] * v.x + m[0][1] * v.y + m[0][2] * v.z,
             m[1][0] * v.x + m[1][1] * v.y + m[1][2] * v.z,
             m[2][0] * v.x + m[2][1] * v.y + m[2][2] * v.z};
 }
 
-// Inversion de la matrice (pour une matrice de transformation uniquement)
 Matrix4x4 Matrix4x4::inverse() const {
     Matrix4x4 inv = *this;
 
-    // Simple inversion pour une matrice de transformation 3D
     inv.m[0][3] = -m[0][3];
     inv.m[1][3] = -m[1][3];
     inv.m[2][3] = -m[2][3];

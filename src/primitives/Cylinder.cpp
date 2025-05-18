@@ -24,7 +24,6 @@ hitData Cylinder::hits(const Math::Ray &ray) const noexcept {
 
     const Math::Vector3D oc = ray.getOrigin() - m_base;
 
-    // Calcul des coefficients pour l'équation quadratique
     Math::Vector3D ray_dir_cross_axis = ray.getDirection().cross(m_axis);
     Math::Vector3D oc_cross_axis = oc.cross(m_axis);
 
@@ -42,7 +41,6 @@ hitData Cylinder::hits(const Math::Ray &ray) const noexcept {
     double t1 = (-b - sqrt_disc) * inv_denom;
     double t2 = (-b + sqrt_disc) * inv_denom;
 
-    // Fonction pour vérifier la hauteur
     auto check_height = [&](double t) -> bool {
         if (t <= 0) return false;
         Math::Point3D p = ray.at(t);
@@ -50,7 +48,6 @@ hitData Cylinder::hits(const Math::Ray &ray) const noexcept {
         return (std::isinf(m_height) || (height_projection >= 0 && height_projection <= m_height));
     };
 
-    // Vérifier les deux intersections
     bool valid1 = check_height(t1);
     bool valid2 = check_height(t2);
 
@@ -69,13 +66,11 @@ hitData Cylinder::hits(const Math::Ray &ray) const noexcept {
         result.normal = (result.intersection - Math::Point3D(point_on_axis)).normalized();
     }
 
-    // Gérer les caps si le cylindre est limité
     if (!std::isinf(m_height)) {
         Math::Point3D top_center = m_base + m_axis * m_height;
         double denom = ray.getDirection().dot(m_axis);
 
         if (std::abs(denom) > 1e-6) {
-            // Cap inférieur
             double t_bottom = ((m_base - ray.getOrigin()).dot(m_axis)) / denom;
             if (t_bottom > 0) {
                 Math::Point3D p = ray.at(t_bottom);
@@ -88,7 +83,6 @@ hitData Cylinder::hits(const Math::Ray &ray) const noexcept {
                 }
             }
 
-            // Cap supérieur
             double t_top = ((top_center - ray.getOrigin()).dot(m_axis)) / denom;
             if (t_top > 0) {
                 Math::Point3D p = ray.at(t_top);

@@ -27,7 +27,6 @@ hitData Triangle::hits(const Math::Ray &ray) const {
     hitData result;
     result.distance = -1;
 
-    // Implementation of Möller–Trumbore algorithm for ray-triangle intersection
     Math::Vector3D edge1 = _v1 - _v0;
     Math::Vector3D edge2 = _v2 - _v0;
     Math::Vector3D h = ray.getDirection().cross(edge2);
@@ -49,7 +48,6 @@ hitData Triangle::hits(const Math::Ray &ray) const {
     if (v < 0.0 || u + v > 1.0)
         return result;
 
-    // Calculate intersection point
     double t = f * edge2.dot(q);
 
     if (t > 1e-6) {

@@ -26,7 +26,7 @@ class Cylinder : public IPrimitive {
     Math::Vector3D m_axis;
     double m_radius;
     double m_radius_sq;
-    double m_height; // Hauteur du cylindre (infini par défaut)
+    double m_height;
     std::shared_ptr<IMaterial> m_material;
 };
 

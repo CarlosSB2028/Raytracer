@@ -15,7 +15,6 @@ class PointLight : public ILight {
     PointLight();
     ~PointLight() = default;
 
-    // Setters and Getters
     void setIntensity(float intensity);
     float getIntensity() const;
     void setColor(float r, float g, float b);
@@ -50,8 +49,7 @@ class PointLight : public ILight {
     double _diffuseCoeff;
     double _specularCoeff;
     double _shininess;
-    float _reach;  // reach of the light before it goes completely dark (still
-                   // almost dark at _reach - 1)
+    float _reach;
 };
 
 #endif /* !POINTLIGHT_HPP_ */

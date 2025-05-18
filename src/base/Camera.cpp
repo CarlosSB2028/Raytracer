@@ -31,22 +31,18 @@ void Camera::updateScreen() {
     double aspectRatio = (double)resolutionWidth / resolutionHeight;
     double fovRad = fov * M_PI / 180.0;
 
-    // Calculate screen dimensions at a fixed distance (1 unit away)
     double screenHeight = 2.0 * tan(fovRad / 2.0);
     double screenWidth = screenHeight * aspectRatio;
 
-    // Viewplane in camera space (looking down negative Z-axis)
     Math::Point3D localOrigin(
-        -screenWidth / 2, screenHeight / 2, -1);  // Top-left corner
-    Math::Vector3D right(screenWidth, 0, 0);      // Horizontal vector
-    Math::Vector3D down(0, -screenHeight, 0);     // Vertical vector (downward)
+        -screenWidth / 2, screenHeight / 2, -1);
+    Math::Vector3D right(screenWidth, 0, 0);
+    Math::Vector3D down(0, -screenHeight, 0);
 
-    // Create camera-to-world transformation matrix (Rotation + Translation)
     Math::Matrix4x4 camToWorld = 
         Math::Matrix4x4::Translation(origin.x, origin.y, origin.z) *
         Math::Matrix4x4::Rotation(rotation.x, rotation.y, rotation.z);
 
-    // Transform screen to world space
     screen = Rectangle3D();
     screen.origin = camToWorld.transformPoint(localOrigin);
     screen.bottom_side = camToWorld.transformVector(right);
@@ -84,11 +80,8 @@ Math::Point3D Camera::getPosition() const {
 }
 
 Math::Ray Camera::ray(double u, double v) const {
-    // Compute point on the screen at (u, v)
     Math::Point3D pointOnScreen = screen.pointAt(u, v);
-    // Compute direction from camera position to the screen point
     Math::Vector3D direction = pointOnScreen - origin;
-    // Normalize the direction
     double length = direction.length();
     if (length == 0)
         throw std::runtime_error("Zero-length direction vector");

@@ -57,7 +57,6 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
             height = 0.0;
         }
 
-        // Gestion du matériau
         std::shared_ptr<IMaterial> material;
 
         if (setting.exists("material")) {
@@ -115,13 +114,10 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
                 std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
         }
 
-        // Transformations (Optional)
-        // Gestion des transformations (Correctement sécurisée)
         Math::Matrix4x4 transform = Math::Matrix4x4::Identity();
         if (setting.exists("transform")) {
             const libconfig::Setting &t = setting["transform"];
             
-            // Utilisation d'une fonction lambda pour simplifier
             auto getValue = [&](const libconfig::Setting &parent,
                                 const std::string &key,
                                 double defaultValue) -> double {
@@ -163,7 +159,6 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
             double zx = t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
             double zy = t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
         
-            // Matrices pour rotation/scale/shear autour de l'apex
             Math::Matrix4x4 to_origin = Math::Matrix4x4::Translation(-apex.x, -apex.y, -apex.z);
             Math::Matrix4x4 transform_matrix = Math::Matrix4x4::applyTransformations(
                 sx, sy, sz, rx, ry, rz, 0, 0, 0, xy, xz, yx, yz, zx, zy
@@ -175,11 +170,9 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
             apex = local_transform.transformPoint(apex);
             axis = local_transform.transformVector(axis).normalized();
 
-            // Apply translation directly
             Math::Matrix4x4 translation = Math::Matrix4x4::Translation(tx, ty, tz);
             apex = translation.transformPoint(apex);
 
-            // Adjusting the cone angle if scale is non-uniform (affects cone spread)
             angle = atan(tan(angle * M_PI / 180.0) * sx) * 180.0 / M_PI;
         }
 

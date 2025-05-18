@@ -24,8 +24,6 @@ class ILight {
    public:
     virtual ~ILight() = default;
 
-    // Pure virtual function to get the color of the point after light
-    // application
     virtual Lighting applyLight(const Math::Point3D &point,
         const Math::Vector3D &normal, const Math::Point3D &viewPos,
         Lighting color,

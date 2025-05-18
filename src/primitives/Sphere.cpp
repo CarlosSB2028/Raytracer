@@ -31,7 +31,6 @@ hitData Sphere::hits(const Math::Ray &ray) const {
         double t1 = (-b - sqrtDiscriminant) / (2.0 * a);
         double t2 = (-b + sqrtDiscriminant) / (2.0 * a);
 
-        // Return the smallest positive solution > 0.1
         if (t1 > 0.00001) {
             data.distance = t1;
         } else if (t2 > 0.00001) {
@@ -44,7 +43,6 @@ hitData Sphere::hits(const Math::Ray &ray) const {
                 ray.getOrigin().y + data.distance * ray.getDirection().y,
                 ray.getOrigin().z + data.distance * ray.getDirection().z);
 
-            // Calculate the normal vector at the point of impact
             Math::Vector3D normal =
                 Math::Vector3D(data.intersection.x - _center.x,
                     data.intersection.y - _center.y,

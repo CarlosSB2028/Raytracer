@@ -25,7 +25,6 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
         double radius;
         double height;
 
-        // Base
         if (setting.exists("base")) {
             const libconfig::Setting &b = setting["base"];
             int x = b["x"];
@@ -36,7 +35,6 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
             throw SettingNotFoundException((setting.getPath() + ".base"));
         }
 
-        // Axis
         if (setting.exists("axis")) {
             const libconfig::Setting &a = setting["axis"];
             int x = a["x"];
@@ -47,21 +45,18 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
             throw SettingNotFoundException((setting.getPath() + ".axis"));
         }
 
-        // Radius
         if (setting.exists("radius")) {
             radius = static_cast<double>((int)setting.lookup("radius"));
         } else {
             throw SettingNotFoundException((setting.getPath() + ".radius"));
         }
 
-        // Height (Optional)
         if (setting.exists("height")) {
             height = static_cast<double>((int)setting["height"]);
         } else {
             height = std::numeric_limits<double>::infinity();
         }
 
-        // Material (Optional, defaults to white if not specified)
         std::shared_ptr<IMaterial> material;
 
         if (setting.exists("material")) {
@@ -119,7 +114,6 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
                 std::make_shared<FlatColorMaterial>(Color(255, 255, 255));
         }
 
-        // Transformations (Optional)
         Math::Matrix4x4 transform = Math::Matrix4x4::Identity();
         if (setting.exists("transform")) {
             const libconfig::Setting &t = setting["transform"];
@@ -165,26 +159,20 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
             double zx = t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
             double zy = t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
         
-            // Appliquer directement la transformation sur la base et l'axe
-            // Matrices pour rotation/scale/shear autour de la base
             Math::Matrix4x4 to_origin = Math::Matrix4x4::Translation(-base.x, -base.y, -base.z);
             Math::Matrix4x4 rotation_scale_shear = Math::Matrix4x4::applyTransformations(
                 sx, sy, sz, rx, ry, rz, 0, 0, 0, xy, xz, yx, yz, zx, zy
             );
             Math::Matrix4x4 back = Math::Matrix4x4::Translation(base.x, base.y, base.z);
 
-            // Compose la transformation sans translation globale
             Math::Matrix4x4 local_transform = back * rotation_scale_shear * to_origin;
 
-            // Applique la transformation locale (sans translation) à la base et à l'axe
             base = local_transform.transformPoint(base);
             axis = local_transform.transformVector(axis).normalized();
 
-            // Applique la translation globale à la base (après rotation/scale/shear)
             Math::Matrix4x4 translation = Math::Matrix4x4::Translation(tx, ty, tz);
             base = translation.transformPoint(base);
 
-            // Ajuste le radius avec la scale uniquement (souvent scale x est celle qu’on prend)
             radius *= sx;
         }
 
@@ -201,7 +189,6 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
     }
 }
 
-// Plugin registration
 extern "C" void registerPlugin() {
     PrimitiveFactory::getInstance().registerType("cylinder", createCylinder);
 }

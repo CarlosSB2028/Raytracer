@@ -123,7 +123,6 @@ std::shared_ptr<IPrimitive> createPlane(const libconfig::Setting &setting) {
             throw SettingNotFoundException((setting.getPath() + ".normal"));
         }
 
-        // Transformations (Optional)
         Math::Matrix4x4 transform = Math::Matrix4x4::Identity();
         if (setting.exists("transform")) {
             const libconfig::Setting &t = setting["transform"];
@@ -190,7 +189,6 @@ std::shared_ptr<IPrimitive> createPlane(const libconfig::Setting &setting) {
             transform = Math::Matrix4x4::applyTransformations(
                 sx, sy, sz, rx, ry, rz, tx, ty, tz, xy, xz, yx, yz, zx, zy);
 
-            // Application de la transformation à l'apex et à l'axe
             origin = transform.transformPoint(origin);
             normal = transform.transformVector(normal).normalized();
         }
@@ -206,7 +204,6 @@ std::shared_ptr<IPrimitive> createPlane(const libconfig::Setting &setting) {
     }
 }
 
-// Plugin registration
 extern "C" void registerPlugin() {
     PrimitiveFactory::getInstance().registerType("plane", createPlane);
 }

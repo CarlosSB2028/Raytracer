@@ -142,8 +142,6 @@ std::shared_ptr<IPrimitive> createMesh(const libconfig::Setting &setting) {
         std::cout << "Loading OBJ file: " << objPath << std::endl;
         return ObjLoader::loadObjFile(objPath, material);
 
-        // TODO: Add transformation handling once implemented
-        // would transform the mesh based on position and scale
 
     } catch (const libconfig::SettingNotFoundException &e) {
         std::cerr << "Missing setting in mesh config: " << e.getPath()

@@ -83,18 +83,20 @@ void Scene::reloadConfig() {
     }
 
     auto [width, height] = _camera.getResolution();
+    std::cout << "New resolution: " << width << "x" << height
+              << std::endl;
 
-    std::thread updateImage ([&]() {
-      while (!_renderDone) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-      }
-      renderPixels(width, height, false, 4);
-    });
     std::thread updatePreview ([&]() {
       while (!_previewRenderDone) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
       }
       renderPixels(256, 144, true, 4);
+    });
+    std::thread updateImage ([&]() {
+      while (!_renderDone) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+      }
+      renderPixels(width, height, false, 4);
     });
     updatePreview.detach();
     updateImage.detach();
@@ -146,12 +148,11 @@ void Scene::render(bool sfml, const std::string &outputFile) {
   sfmlThread.join();
 }
 
-void Scene::renderPixels(int width, int height, bool isPreview,
-                                       int samplesPerPixel = 4) {
+void Scene::renderPixels(int width, int height, bool isPreview, int samplesPerPixel) {
   if (width <= 0 || height <= 0) {
-    throw RenderingException(
-        "Invalid dimensions for rendering: " + std::to_string(width) + "x" +
-        std::to_string(height));
+    width = 1980;
+    height = 1080;
+    std::cerr << "Invalid resolution, using default 1980x1080" << std::endl;
   }
 
   if (isPreview) {

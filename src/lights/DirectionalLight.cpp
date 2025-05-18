@@ -86,6 +86,11 @@ Lighting DirectionalLight::applyPhongLighting(const Math::Point3D &point,
     const Math::Vector3D &normal, const Math::Point3D &viewPos,
     Lighting &baseColor,
     const std::vector<std::shared_ptr<IPrimitive>> &primitives) const {
+    if (baseColor.color.r == 0 && baseColor.color.g == 0 &&
+        baseColor.color.b == 0) {
+        baseColor.color = _color;
+    }
+
     Math::Vector3D lightDir = _direction.normalized();
     lightDir = -lightDir;
     double bias = 0.00001;

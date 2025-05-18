@@ -155,13 +155,12 @@ void Scene::render(bool sfml, const std::string &outputFile) {
     sfmlThread.join();
 }
 
-void Scene::renderPixels(
-    int width, int height, bool isPreview, int samplesPerPixel = 4) {
-    if (width <= 0 || height <= 0) {
-        throw RenderingException(
-            "Invalid dimensions for rendering: " + std::to_string(width) + "x" +
-            std::to_string(height));
-    }
+void Scene::renderPixels(int width, int height, bool isPreview, int samplesPerPixel) {
+  if (width <= 0 || height <= 0) {
+    width = 1980;
+    height = 1080;
+    std::cerr << "Invalid resolution, using default 1980x1080" << std::endl;
+  }
 
     if (isPreview) {
         _previewRenderDone = false;

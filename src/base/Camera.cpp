@@ -43,8 +43,8 @@ void Camera::updateScreen() {
 
     // Create camera-to-world transformation matrix (Rotation + Translation)
     Math::Matrix4x4 camToWorld = 
-        Math::Matrix4x4::Rotation(rotation.x, rotation.y, rotation.z) *
-        Math::Matrix4x4::Translation(origin.x, origin.y, origin.z);
+        Math::Matrix4x4::Translation(origin.x, origin.y, origin.z) *
+        Math::Matrix4x4::Rotation(rotation.x, rotation.y, rotation.z);
 
     // Transform screen to world space
     screen = Rectangle3D();

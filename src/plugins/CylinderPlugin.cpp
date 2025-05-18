@@ -145,50 +145,47 @@ std::shared_ptr<IPrimitive> createCylinder(const libconfig::Setting &setting) {
                 }
                 return defaultValue;
             };
+        
+            double sx = t.exists("scale") ? getValue(t["scale"], "x", 1.0) : 1.0;
+            double sy = t.exists("scale") ? getValue(t["scale"], "y", 1.0) : 1.0;
+            double sz = t.exists("scale") ? getValue(t["scale"], "z", 1.0) : 1.0;
+        
+            double rx = t.exists("rotation") ? getValue(t["rotation"], "x", 0.0) : 0.0;
+            double ry = t.exists("rotation") ? getValue(t["rotation"], "y", 0.0) : 0.0;
+            double rz = t.exists("rotation") ? getValue(t["rotation"], "z", 0.0) : 0.0;
+        
+            double tx = t.exists("translation") ? getValue(t["translation"], "x", 0.0) : 0.0;
+            double ty = t.exists("translation") ? getValue(t["translation"], "y", 0.0) : 0.0;
+            double tz = t.exists("translation") ? getValue(t["translation"], "z", 0.0) : 0.0;
+        
+            double xy = t.exists("shear") ? getValue(t["shear"], "xy", 0.0) : 0.0;
+            double xz = t.exists("shear") ? getValue(t["shear"], "xz", 0.0) : 0.0;
+            double yx = t.exists("shear") ? getValue(t["shear"], "yx", 0.0) : 0.0;
+            double yz = t.exists("shear") ? getValue(t["shear"], "yz", 0.0) : 0.0;
+            double zx = t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
+            double zy = t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
+        
+            // Appliquer directement la transformation sur la base et l'axe
+            // Matrices pour rotation/scale/shear autour de la base
+            Math::Matrix4x4 to_origin = Math::Matrix4x4::Translation(-base.x, -base.y, -base.z);
+            Math::Matrix4x4 rotation_scale_shear = Math::Matrix4x4::applyTransformations(
+                sx, sy, sz, rx, ry, rz, 0, 0, 0, xy, xz, yx, yz, zx, zy
+            );
+            Math::Matrix4x4 back = Math::Matrix4x4::Translation(base.x, base.y, base.z);
 
-            double sx =
-                t.exists("scale") ? getValue(t["scale"], "x", 1.0) : 1.0;
-            double sy =
-                t.exists("scale") ? getValue(t["scale"], "y", 1.0) : 1.0;
-            double sz =
-                t.exists("scale") ? getValue(t["scale"], "z", 1.0) : 1.0;
+            // Compose la transformation sans translation globale
+            Math::Matrix4x4 local_transform = back * rotation_scale_shear * to_origin;
 
-            double rx =
-                t.exists("rotation") ? getValue(t["rotation"], "x", 0.0) : 0.0;
-            double ry =
-                t.exists("rotation") ? getValue(t["rotation"], "y", 0.0) : 0.0;
-            double rz =
-                t.exists("rotation") ? getValue(t["rotation"], "z", 0.0) : 0.0;
+            // Applique la transformation locale (sans translation) à la base et à l'axe
+            base = local_transform.transformPoint(base);
+            axis = local_transform.transformVector(axis).normalized();
 
-            double tx = t.exists("translation")
-                            ? getValue(t["translation"], "x", 0.0)
-                            : 0.0;
-            double ty = t.exists("translation")
-                            ? getValue(t["translation"], "y", 0.0)
-                            : 0.0;
-            double tz = t.exists("translation")
-                            ? getValue(t["translation"], "z", 0.0)
-                            : 0.0;
+            // Applique la translation globale à la base (après rotation/scale/shear)
+            Math::Matrix4x4 translation = Math::Matrix4x4::Translation(tx, ty, tz);
+            base = translation.transformPoint(base);
 
-            double xy =
-                t.exists("shear") ? getValue(t["shear"], "xy", 0.0) : 0.0;
-            double xz =
-                t.exists("shear") ? getValue(t["shear"], "xz", 0.0) : 0.0;
-            double yx =
-                t.exists("shear") ? getValue(t["shear"], "yx", 0.0) : 0.0;
-            double yz =
-                t.exists("shear") ? getValue(t["shear"], "yz", 0.0) : 0.0;
-            double zx =
-                t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
-            double zy =
-                t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
-
-            transform = Math::Matrix4x4::applyTransformations(
-                sx, sy, sz, rx, ry, rz, tx, ty, tz, xy, xz, yx, yz, zx, zy);
-
-            // Application de la transformation à l'apex et à l'axe
-            base = transform.transformPoint(base);
-            axis = transform.transformVector(axis).normalized();
+            // Ajuste le radius avec la scale uniquement (souvent scale x est celle qu’on prend)
+            radius *= sx;
         }
 
         return std::make_shared<Cylinder>(base, axis, radius, material, height);

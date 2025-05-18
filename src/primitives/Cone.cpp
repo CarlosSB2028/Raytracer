@@ -42,7 +42,7 @@ hitData Cone::hits(const Math::Ray &ray) const noexcept {
     double t2 = (-b + sqrt_disc) / (2.0 * a);
 
     // Choisir la première intersection positive
-    double t = (t1 > 0) ? t1 : (t2 > 0 ? t2 : -1);
+    double t = (t1 > 0 && t2 > 0) ? std::min(t1, t2) : (t1 > 0 ? t1 : (t2 > 0 ? t2 : -1));
 
     if (t > 0) {
         Math::Point3D intersection = ray.at(t);

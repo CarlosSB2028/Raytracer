@@ -120,8 +120,7 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
         Math::Matrix4x4 transform = Math::Matrix4x4::Identity();
         if (setting.exists("transform")) {
             const libconfig::Setting &t = setting["transform"];
-
-            // Utilisation d'une fonction lambda pour simplifier
+            
             // Utilisation d'une fonction lambda pour simplifier
             auto getValue = [&](const libconfig::Setting &parent,
                                 const std::string &key,
@@ -144,50 +143,44 @@ std::shared_ptr<IPrimitive> createCone(const libconfig::Setting &setting) {
                 }
                 return defaultValue;
             };
+        
+            double sx = t.exists("scale") ? getValue(t["scale"], "x", 1.0) : 1.0;
+            double sy = t.exists("scale") ? getValue(t["scale"], "y", 1.0) : 1.0;
+            double sz = t.exists("scale") ? getValue(t["scale"], "z", 1.0) : 1.0;
+        
+            double rx = t.exists("rotation") ? getValue(t["rotation"], "x", 0.0) : 0.0;
+            double ry = t.exists("rotation") ? getValue(t["rotation"], "y", 0.0) : 0.0;
+            double rz = t.exists("rotation") ? getValue(t["rotation"], "z", 0.0) : 0.0;
+        
+            double tx = t.exists("translation") ? getValue(t["translation"], "x", 0.0) : 0.0;
+            double ty = t.exists("translation") ? getValue(t["translation"], "y", 0.0) : 0.0;
+            double tz = t.exists("translation") ? getValue(t["translation"], "z", 0.0) : 0.0;
+        
+            double xy = t.exists("shear") ? getValue(t["shear"], "xy", 0.0) : 0.0;
+            double xz = t.exists("shear") ? getValue(t["shear"], "xz", 0.0) : 0.0;
+            double yx = t.exists("shear") ? getValue(t["shear"], "yx", 0.0) : 0.0;
+            double yz = t.exists("shear") ? getValue(t["shear"], "yz", 0.0) : 0.0;
+            double zx = t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
+            double zy = t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
+        
+            // Matrices pour rotation/scale/shear autour de l'apex
+            Math::Matrix4x4 to_origin = Math::Matrix4x4::Translation(-apex.x, -apex.y, -apex.z);
+            Math::Matrix4x4 transform_matrix = Math::Matrix4x4::applyTransformations(
+                sx, sy, sz, rx, ry, rz, 0, 0, 0, xy, xz, yx, yz, zx, zy
+            );
+            Math::Matrix4x4 back = Math::Matrix4x4::Translation(apex.x, apex.y, apex.z);
 
-            double sx =
-                t.exists("scale") ? getValue(t["scale"], "x", 1.0) : 1.0;
-            double sy =
-                t.exists("scale") ? getValue(t["scale"], "y", 1.0) : 1.0;
-            double sz =
-                t.exists("scale") ? getValue(t["scale"], "z", 1.0) : 1.0;
+            Math::Matrix4x4 local_transform = back * transform_matrix * to_origin;
 
-            double rx =
-                t.exists("rotation") ? getValue(t["rotation"], "x", 0.0) : 0.0;
-            double ry =
-                t.exists("rotation") ? getValue(t["rotation"], "y", 0.0) : 0.0;
-            double rz =
-                t.exists("rotation") ? getValue(t["rotation"], "z", 0.0) : 0.0;
+            apex = local_transform.transformPoint(apex);
+            axis = local_transform.transformVector(axis).normalized();
 
-            double tx = t.exists("translation")
-                            ? getValue(t["translation"], "x", 0.0)
-                            : 0.0;
-            double ty = t.exists("translation")
-                            ? getValue(t["translation"], "y", 0.0)
-                            : 0.0;
-            double tz = t.exists("translation")
-                            ? getValue(t["translation"], "z", 0.0)
-                            : 0.0;
+            // Apply translation directly
+            Math::Matrix4x4 translation = Math::Matrix4x4::Translation(tx, ty, tz);
+            apex = translation.transformPoint(apex);
 
-            double xy =
-                t.exists("shear") ? getValue(t["shear"], "xy", 0.0) : 0.0;
-            double xz =
-                t.exists("shear") ? getValue(t["shear"], "xz", 0.0) : 0.0;
-            double yx =
-                t.exists("shear") ? getValue(t["shear"], "yx", 0.0) : 0.0;
-            double yz =
-                t.exists("shear") ? getValue(t["shear"], "yz", 0.0) : 0.0;
-            double zx =
-                t.exists("shear") ? getValue(t["shear"], "zx", 0.0) : 0.0;
-            double zy =
-                t.exists("shear") ? getValue(t["shear"], "zy", 0.0) : 0.0;
-
-            transform = Math::Matrix4x4::applyTransformations(
-                sx, sy, sz, rx, ry, rz, tx, ty, tz, xy, xz, yx, yz, zx, zy);
-
-            // Application de la transformation à l'apex et à l'axe
-            apex = transform.transformPoint(apex);
-            axis = transform.transformVector(axis).normalized();
+            // Adjusting the cone angle if scale is non-uniform (affects cone spread)
+            angle = atan(tan(angle * M_PI / 180.0) * sx) * 180.0 / M_PI;
         }
 
         return std::make_shared<Cone>(apex, axis, angle, material, height);

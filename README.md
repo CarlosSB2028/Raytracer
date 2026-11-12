@@ -26,6 +26,12 @@ Commit counts are non-merge commits on `main` by author name or e-mail (a person
 - **Plugins**: each primitive and light is a `.so` loaded with `dlopen`.
 - **Output**: PPM file, or a window with `-sfml`.
 
+## Assignment (summary)
+
+Write a ray tracer in C++ (or Rust) that reads a scene description file and produces an image (`./raytracer <SCENE_FILE>`, `--help` prints the usage, errors go to stderr with exit 84, no GUI, PPM output). Must: sphere and plane primitives, translation, directional and ambient light, flat-colour material, and scene configuration (primitives, lights, camera). Should: cylinder, cone, rotation, drop shadows. Could (scored by difficulty): more primitives (torus, triangles, OBJ files, fractals), scale/shear/matrices/scene graph, point and coloured lights, Phong, ambient occlusion, transparency, refraction, reflection, textures, normal mapping, scenes within scenes. The architecture section also requires a clean object design (plugins, factories, interfaces).
+
+Compared with the code: all Must and Should items are covered and many Could items (OBJ, fractal, Phong, refraction, reflection, textures, Perlin noise, matrices, multiple light kinds) as listed above; `--help`/`-help` print a usage that also mentions options (`-o`, `-sfml`) beyond the single scene file argument.
+
 ## Build and run
 
 Needs a C++17 compiler, SFML (`libsfml-dev`) and **libconfig++ 1.8 or newer**.
